@@ -52,7 +52,8 @@ export default function Privacy() {
             <li>console messages, uncaught errors and their stack traces;</li>
             <li>
               network requests made by the page (fetch, XHR, WebSocket and WebRTC data channels): URL, method, status,
-              timing, headers the page can see, and request and response bodies, truncated;
+              timing, headers the page can see, and request and response bodies and socket messages, truncated (a
+              binary message is recorded only as its size, unless it contains JSON, which is recorded as text);
             </li>
             <li>page navigations and resources that failed to load;</li>
             <li>

@@ -241,6 +241,38 @@
   const WS_FRAME_CAP = 200;   // ponytail: a chatty socket would evict everything else
   let wsN = 0;
 
+  // RTC SDKs send a JSON command inside a binary envelope — LiveKit's
+  // publishData() is a protobuf DataPacket on its `_reliable` channel — so the
+  // frame arrives as bytes. The JSON sits in them as plain UTF-8: it is found
+  // by scanning, not by decoding the envelope, which keeps this SDK-agnostic.
+  const BIN_SCAN = 64 * 1024;
+  /** The balanced {…} or […] starting at i, honouring strings, or null. */
+  const balanced = (s, i) => {
+    for (let j = i, depth = 0, inStr = false; j < s.length; j++) {
+      const c = s[j];
+      if (inStr) { if (c === '\\') j++; else if (c === '"') inStr = false; }
+      else if (c === '"') inStr = true;
+      else if (c === '{' || c === '[') depth++;
+      else if ((c === '}' || c === ']') && --depth === 0) return s.slice(i, j + 1);
+    }
+    return null;
+  };
+  const binJson = (d) => {
+    const u8 = d instanceof ArrayBuffer ? new Uint8Array(d)
+      : ArrayBuffer.isView(d) ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength) : null;
+    if (!u8 || u8.length > BIN_SCAN) return null;   // ponytail: a Blob is async to read; skipped
+    const s = new TextDecoder().decode(u8);
+    // A length prefix can itself be 0x7B ('{'), so a few starts are tried.
+    for (let i = 0, tries = 0; i < s.length && tries < 8; i++) {
+      if (s[i] !== '{' && s[i] !== '[') continue;
+      tries++;
+      const j = balanced(s, i);
+      // Non-empty only: stray bytes like `{\t}` parse, and would log `{}`.
+      if (j) { try { if (Object.keys(JSON.parse(j)).length) return j; } catch {} }
+    }
+    return null;
+  };
+
   /** One frame counter and one formatter, shared by WebSockets and data
    *  channels — both are framed streams and a report reads them the same way. */
   const framer = (emit) => {
@@ -248,9 +280,10 @@
     return (dir, d) => {
       if (n > WS_FRAME_CAP) return;
       if (++n > WS_FRAME_CAP) return emit('frame', { dir, data: `[frame log capped at ${WS_FRAME_CAP}]` });
+      const text = typeof d === 'string' ? d : binJson(d);
       emit('frame', {
         dir,
-        data: typeof d === 'string' ? fjScrub(pre(d)).slice(0, 1000)
+        data: text != null ? fjScrub(pre(text)).slice(0, 1000)
             : `[${d?.byteLength ?? d?.size ?? '?'} bytes binary]`,
       });
     };

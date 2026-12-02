@@ -2,7 +2,7 @@
 // Guards the pure logic the pages lean on: timeline merge, pre-roll signs, and
 // the zero-filled day buckets. Not a render test — `next build` type-checks that.
 import assert from 'node:assert';
-import { offset, stamp, clock, ms, urlParts, httpUrl, trackPct, reindent, toCurl, uaSummary, bytes } from './src/lib/format.ts';
+import { offset, stamp, clock, ms, urlParts, httpUrl, trackPct, reindent, toCurl, uaSummary, bytes, frameCommand } from './src/lib/format.ts';
 import { timeline, isConsole, isError, netFailed } from './src/lib/types.ts';
 import type { Entry, NetEntry } from './src/lib/types.ts';
 import { olderThan } from './src/lib/version.ts';
@@ -187,6 +187,15 @@ assert.deepStrictEqual(uaSummary('something entirely unknown'), { browser: null,
   const bare = reportMarkdown({ ...base, title: '', description: null, env: {}, entries: [], pageUrl: null });
   assert.equal(bare, '## shop.example\n\n- Rekod: https://r.test/c/tok\n- When: 2026-10-08 14:03 UTC\n', 'empty sections and rows are omitted');
 }
+
+// ── socket / data-channel frames: the command chip ─────────────────────────
+assert.equal(frameCommand('{"type":"join","room":1}'), 'join');
+assert.equal(frameCommand('{"room":1,"cmd":"mute"}'), 'mute', 'any envelope key, first match wins');
+assert.equal(frameCommand('["offer",{"x":1}]'), 'offer', 'socket.io-style [event, payload]');
+assert.equal(frameCommand('[{"op":7}]'), '7');
+assert.equal(frameCommand('{"type":"jo'), null, 'a frame cut at the cap is not guessed at');
+assert.equal(frameCommand('ping'), null);
+assert.equal(frameCommand('{"type":{"a":1}}'), null, 'only a scalar names a command');
 
 // ── the extension version gate ──────────────────────────────────────────────
 assert.equal(olderThan('0.2.0', '0.3.0'), true);

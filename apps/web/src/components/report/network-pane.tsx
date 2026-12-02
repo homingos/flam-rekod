@@ -8,7 +8,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { JsonView } from '@/components/report/json-view';
 import { PaneToolbar } from '@/components/report/pane-toolbar';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { ms, stamp, toCurl, urlParts } from '@/lib/format';
+import { frameCommand, ms, stamp, toCurl, urlParts } from '@/lib/format';
 import { netFailed, type Entry, type NetEntry, type TimelineEntry } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -417,15 +417,48 @@ function WsFrames({ frames, off }: { frames?: Net[]; off: (e: Entry) => number }
           >
             {f.ev === 'frame' ? (f.dir === 'out' ? '↑' : '↓') : f.ev === 'close' ? '×' : '!'}
           </span>
-          <span className="mono min-w-0 flex-1 break-all">
-            {f.ev === 'frame'
-              ? f.data
-              : f.ev === 'close'
+          {f.ev === 'frame' ? (
+            <Frame f={f} />
+          ) : (
+            <span className="mono min-w-0 flex-1 break-all">
+              {f.ev === 'close'
                 ? `closed ${f.code ?? ''} ${f.reason ?? ''}`.trim()
                 : 'connection error'}
-          </span>
+            </span>
+          )}
         </li>
       ))}
     </ul>
+  );
+}
+
+/** A JSON frame is one line (command + payload) that opens to the pretty view.
+ *  An RTC frame also names its data channel — one peer can carry several. */
+function Frame({ f }: { f: Net }) {
+  const channel = f.method === 'RTC' ? f.url.split(' #')[1] : undefined;
+  const cmd = frameCommand(f.data);
+  const json = /^\s*[{[]/.test(f.data ?? '');
+  const head = (
+    <>
+      {channel && <span className="mono shrink-0 text-muted-foreground">#{channel}</span>}
+      {cmd && <span className="mono shrink-0 bg-muted px-1 text-pink">{cmd}</span>}
+      <span className="mono min-w-0 flex-1 truncate">{f.data}</span>
+    </>
+  );
+  if (!json) {
+    return (
+      <span className="flex min-w-0 flex-1 gap-2">
+        {channel && <span className="mono shrink-0 text-muted-foreground">#{channel}</span>}
+        <span className="mono min-w-0 flex-1 break-all">{f.data}</span>
+      </span>
+    );
+  }
+  return (
+    <details className="min-w-0 flex-1">
+      <summary className="flex cursor-pointer list-none gap-2">{head}</summary>
+      <div className="pt-1.5">
+        <JsonView text={f.data} />
+      </div>
+    </details>
   );
 }

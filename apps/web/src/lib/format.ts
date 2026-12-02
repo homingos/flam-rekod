@@ -127,3 +127,21 @@ export function uaSummary(ua?: string | null) {
 
   return { browser, os, apple: /(Mac OS X|iPhone|iPad|iPod)/.test(ua) };
 }
+
+// ponytail: a guess at the usual envelope keys; a protocol that names its
+// command elsewhere still shows its JSON, just without the chip.
+const COMMAND_KEYS = ['type', 'cmd', 'command', 'action', 'method', 'event', 'op', 'name'];
+
+/** The command a JSON frame carries, e.g. `{"type":"join",…}` → join. */
+export function frameCommand(data?: string): string | null {
+  if (!data || !/^\s*[{[]/.test(data)) return null;
+  try {
+    const v = JSON.parse(data);
+    const o = Array.isArray(v) ? (typeof v[0] === 'string' ? { type: v[0] } : v[0]) : v;
+    for (const k of COMMAND_KEYS) {
+      const c = o?.[k];
+      if (typeof c === 'string' || typeof c === 'number') return String(c);
+    }
+  } catch {}
+  return null;
+}
