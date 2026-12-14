@@ -54,7 +54,7 @@ Signing out of the dashboard signs the extension out too.
 
 **Record a video.** Press `Alt+Shift+J` (`⌥⇧J` on a Mac), or click the rekod
 button and choose **Record this tab**. A small pill appears on the page while
-it records. Recordings stop at 3 minutes. Press the shortcut again, or stop
+it records. Recordings stop at 5 minutes. Press the shortcut again, or stop
 from the pill, to finish. You can change the shortcut at
 `chrome://extensions/shortcuts`.
 

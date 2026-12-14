@@ -3,8 +3,10 @@
 // fjSession() is NOT callable here — it needs chrome.cookies, which only the
 // worker and popup have — so upload() asks the worker for the session.
 
-const CAP_MS = 180_000;
-const WINDOW_MS = 300_000;
+const CAP_MS = 300_000;   // 5 min (14 Dec 2026). WINDOW_MS here and in capture.js moves with it
+// The cap plus 2 min: a full-length recording still keeps at least 2 minutes
+// from before Record (a shorter one up to 5). Same value in capture.js.
+const WINDOW_MS = 420_000;
 const MAX = 2000;              // ponytail: entry ceiling per tab. Raise if long sessions truncate.
 // Sound is on: the captured tab's (or window's) audio rides along with the
 // video, plus the mic when the popup's switch is on (10 Nov 2026). This one flag

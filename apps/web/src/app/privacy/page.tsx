@@ -46,7 +46,7 @@ export default function Privacy() {
         <Section title="What stays in your browser">
           <p>
             To include the minutes <em>before</em> you press record, the extension runs on every page you open and
-            keeps a rolling buffer of that page&apos;s activity <strong>in memory, on your computer</strong>: the last five
+            keeps a rolling buffer of that page&apos;s activity <strong>in memory, on your computer</strong>: the last seven
             minutes, then it is thrown away. Closing a tab discards its buffer. Nothing in it is written to disk or sent
             anywhere unless you start a capture.
           </p>
@@ -78,7 +78,7 @@ export default function Privacy() {
           </p>
           <ul>
             <li>
-              the video (up to 3 minutes) of that tab, or of the window or screen you picked, with the sound it played
+              the video (up to 5 minutes) of that tab, or of the window or screen you picked, with the sound it played
               and your microphone if you switched it on, or the screenshot, plus a still frame for the thumbnail;
             </li>
             <li>the console and network entries from the buffer and from the recording;</li>

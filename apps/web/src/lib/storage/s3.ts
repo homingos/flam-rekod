@@ -40,7 +40,7 @@ async function presign(method: 'GET' | 'PUT', key: string, seconds: number, byte
   return signed.url;
 }
 
-/** 15 minutes: long enough to upload a 3-minute video on a slow link. The
+/** 15 minutes: long enough to upload a 5-minute video on a slow link. The
  *  exact size is signed in — that is the only size cap a direct upload has. */
 const presignUpload = async (key: string, bytes: number) => ({ url: await presign('PUT', key, 900, bytes), key });
 /** Short on purpose — see "Old signed URLs keep working" in ROADMAP.md. */

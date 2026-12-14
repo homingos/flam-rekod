@@ -14,14 +14,14 @@ export const LIMITS = {
   createsPerHour: 30,
   /** Bytes per file. A signed Content-Length makes the bucket refuse more. */
   bytes: {
-    // CAP_MS (3 min) × 600 kbps in offscreen.js ≈ 13.5 MB, ×2 for encoder
+    // CAP_MS (5 min) × 600 kbps in offscreen.js ≈ 22.5 MB, ×2 for encoder
     // overshoot. Moves with those two.
-    video: 32 * 2 ** 20,
+    video: 48 * 2 ** 20,
     screenshot: 25 * 2 ** 20,
     poster: 1 * 2 ** 20,
     logs: 50 * 2 ** 20,
     network: 50 * 2 ** 20,
   },
-  /** A `processing` report this old was abandoned; the cleanup job deletes it. */
+  /** A `processing` report this old was abandoned. Only purgeAbandoned() reads it, and nothing calls that. */
   abandonedAfterMs: 24 * 3600e3,
 } as const;
