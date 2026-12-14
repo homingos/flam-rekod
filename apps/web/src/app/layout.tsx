@@ -20,7 +20,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       suppressHydrationWarning
       className={`${sans.variable} ${mono.variable} h-full antialiased`}
     >
-      <body className="min-h-full">
+      {/* Extensions (ColorZilla's cz-shortcut-listen, Grammarly) write attributes
+          here before React hydrates. Suppresses this element's attributes only. */}
+      <body className="min-h-full" suppressHydrationWarning>
         <ThemeProvider>
           <TooltipProvider delay={200}>{children}</TooltipProvider>
         </ThemeProvider>

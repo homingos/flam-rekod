@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Rekod",
-  "version": "0.6.1",
+  "name": "Flam Rekod",
+  "version": "0.6.3",
   "description": "Record a tab with the last 5 minutes of console and network already captured, and send it as a bug report.",
-  "homepage_url": "https://rekody.vercel.app",
+  "homepage_url": "https://flam-rekod.vercel.app",
   "minimum_chrome_version": "116",
   "permissions": [
     "tabCapture",
@@ -14,9 +14,8 @@
     "scripting"
   ],
   "host_permissions": [
-    "https://*.supabase.co/*",
     "https://storage.googleapis.com/*",
-    "https://rekody.vercel.app/*",
+    "https://flam-rekod.vercel.app/*",
     "http://localhost/*"
   ],
   "background": {

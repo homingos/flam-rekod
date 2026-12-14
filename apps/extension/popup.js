@@ -82,9 +82,13 @@ const micState = async () => {
   catch { return 'prompt'; }          // Chrome without the descriptor: assume unknown
 };
 
+// On but not granted is the trap: the switch reads on, and every recording
+// comes out without the mic ("Allow this time" is forgotten when its tab closes).
 const paintMic = async (on) => {
+  const state = on ? await micState() : null;
   micNote.textContent = !on ? 'Off — page sound only'
-    : (await micState()) === 'denied' ? 'Blocked — switch it on again to fix'
+    : state === 'denied' ? 'Blocked — switch it on again to fix'
+    : state !== 'granted' ? 'Not allowed yet — recordings have no mic. Switch it off and on to allow'
     : 'On — mixed with the page sound';
 };
 

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Download } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { Brand } from '@/components/shell/brand';
 import { ThemeToggle } from '@/components/theme/toggle';
@@ -8,31 +8,29 @@ import { Dither } from '@/components/marketing/dither';
 import { Reveal } from '@/components/marketing/motion';
 import { Newsreader } from 'next/font/google';
 import { cn } from '@/lib/utils';
-import { Code, EXTENSION_URL } from '@/components/install-steps';
+import { EXTENSION_URL, INSTALL_STEPS } from '@/components/install-steps';
 
 /** The public landing page. Static: it never reads the session or the
  *  database (proxy.ts lets `/` through without a cookie). Signed in or not,
  *  "Open dashboard" is a plain link to /rekod; the proxy sends a signed-out
  *  visitor on to /login. REKOD_DESIGN_SYSTEM.md "Landing page" has the rules.
- *  Few sections on purpose: hero, what it catches, sharing, install,
- *  self-host, footer. */
+ *  Few sections on purpose: hero, what it catches, sharing, install, footer.
+ *  Internal build: no GitHub, no self-hosting pitch (14 Dec 2026). */
 
 const SUB = 'Record any tab and rekod brings the five minutes before it, so nobody has to ask what happened.';
 
-const TITLE = 'rekod: every report arrives with its backstory';
+const TITLE = 'flam rekod: every report arrives with its backstory';
 // og.png is a 1200×630 screenshot of the hero; retake it when the hero changes.
 // Relative: Next resolves it against the Vercel production URL.
-const OG = { url: '/og.png', width: 1200, height: 630, alt: 'rekod: every report arrives with its backstory.' };
+const OG = { url: '/og.png', width: 1200, height: 630, alt: 'flam rekod: every report arrives with its backstory.' };
 
 export const metadata: Metadata = {
   title: TITLE,
   description: SUB,
-  openGraph: { title: TITLE, description: SUB, type: 'website', siteName: 'rekod', images: [OG] },
+  openGraph: { title: TITLE, description: SUB, type: 'website', siteName: 'flam rekod', images: [OG] },
   twitter: { card: 'summary_large_image', title: TITLE, description: SUB, images: [OG] },
 };
 
-const REPO = 'https://github.com/adityarawat007/Rekod';
-const README = `${REPO}#self-hosting`;
 const WRAP = 'mx-auto w-full max-w-[1200px] px-4 narrow:px-7';
 // Headings only, and only on this page: a crisp display serif, the free
 // stand-in for the commercial Flecha the brief pointed at. Emphasis is the
@@ -44,25 +42,15 @@ function AddToChrome({ onDusk = false }: { onDusk?: boolean }) {
   return (
     <a
       href={EXTENSION_URL}
-      target="_blank"
-      rel="noopener"
+      download
       className={cn(
         buttonVariants({ size: 'lg', variant: onDusk ? 'outline' : 'default' }),
         'h-11 px-5 text-[15px] active:translate-y-px',
         onDusk && 'border-panel hover:bg-tint-soft',
       )}
     >
-      Add to Chrome <ArrowUpRight />
+      Download extension <Download />
     </a>
-  );
-}
-
-// lucide dropped brand icons, so the GitHub mark is drawn here.
-function GitHubMark() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3" />
-    </svg>
   );
 }
 
@@ -82,12 +70,8 @@ export default function Landing() {
           <Brand href="/" />
           <nav aria-label="Page" className="ml-auto hidden items-center gap-6 font-medium text-muted-foreground narrow:flex">
             <a href="#install" className="flex h-[38px] items-center hover:text-ink">Install</a>
-            <a href="#self-host" className="flex h-[38px] items-center hover:text-ink">Self-host</a>
           </nav>
           <div className="ml-auto flex items-center gap-2 narrow:ml-0">
-            <a href={REPO} target="_blank" rel="noopener" aria-label="Rekod on GitHub" className={buttonVariants({ variant: 'outline', size: 'icon-lg' })}>
-              <GitHubMark />
-            </a>
             <ThemeToggle />
             <OpenDashboard />
           </div>
@@ -121,8 +105,6 @@ export default function Landing() {
         <Sharing />
 
         <Install />
-
-        <SelfHost />
 
         <Hands />
       </main>
@@ -177,10 +159,10 @@ function Sharing() {
       <div className={cn(WRAP, 'grid grid-cols-[minmax(0,1fr)] items-center gap-12 py-16 narrow:py-24 wide:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] wide:gap-16')}>
         <Reveal className="space-y-8">
           <h2 className={cn(DISPLAY, 'pb-1 text-[38px] leading-[1.1] narrow:text-[54px]')}>
-            Send it to anyone. <em>Take it back whenever.</em>
+            Send it to anyone. <em>No account needed.</em>
           </h2>
           <p className="max-w-[48ch] text-[17px] leading-[27px] text-muted-foreground">
-            Share one link with your team, a client or a vendor. They watch it in the browser with no account. Stop sharing and the link goes dead.
+            Share one link with your team, a client or a vendor. They watch it in the browser with no account. The link works until the rekod is deleted.
           </p>
           <dl className="border-t border-ink">
             {AUDIENCES.map(([who, what]) => (
@@ -201,12 +183,6 @@ function Sharing() {
 
 // ── Install ───────────────────────────────────────────────────────────────
 
-const STEPS: React.ReactNode[] = [
-  <>Add rekod from the Chrome Web Store.</>,
-  <>Pin rekod, then sign in on the dashboard. The extension uses that session.</>,
-  <>On any page, press <Code>⌥⇧J</Code> to record.</>,
-];
-
 function Install() {
   return (
     <section id="install" className="relative scroll-mt-4 bg-chrome">
@@ -220,19 +196,12 @@ function Install() {
             Install it <em>in Chrome.</em>
           </h2>
           <AddToChrome onDusk />
-          <p className="max-w-[44ch] border-t border-on-chrome/20 pt-6 text-[15px] leading-[24px] text-on-chrome-muted">
-            Running your own? It runs on Postgres or MongoDB and any S3-compatible bucket, Google Cloud Storage included.{' '}
-            <a href="#self-host" className="font-medium text-on-chrome underline underline-offset-4">
-              Self-host it
-            </a>
-            .
-          </p>
         </Reveal>
 
         <Reveal delay={0.1} className="relative">
           <div aria-hidden className="absolute inset-0 translate-x-3 translate-y-3 bg-chrome" />
           <ol className="relative space-y-5 border border-ink bg-panel p-6 narrow:p-8">
-            {STEPS.map((s, i) => (
+            {INSTALL_STEPS.map((s, i) => (
               <li key={i} className="flex gap-4 text-[15px] leading-[22px] text-muted-foreground">
                 <span className="mono w-5 shrink-0 font-medium text-primary">{i + 1}</span>
                 <span>{s}</span>
@@ -241,53 +210,6 @@ function Install() {
           </ol>
         </Reveal>
       </div>
-    </section>
-  );
-}
-
-// ── Self-host: what it runs on, and the five lines that point it there ────
-
-const STACK = [
-  ['Database', 'Postgres (Supabase, Neon, RDS or your own) or MongoDB (Atlas or a single mongod). The URL picks which.'],
-  ['Storage', 'Any S3-compatible bucket: AWS S3, Google Cloud Storage, Cloudflare R2, Supabase Storage or MinIO. It stays private.'],
-  ['Sign-in', 'Google, with optional switches to close sign-up or allow only your email domain.'],
-  ['Hosting', 'Vercel, or anywhere that runs Next.js. One app is the whole backend.'],
-] as const;
-
-const ENV = [
-  'DATABASE_URL=postgres://…  # or mongodb+srv://…',
-  'S3_ENDPOINT=https://storage.googleapis.com',
-  'S3_BUCKET=rekod',
-  'BETTER_AUTH_SECRET=…',
-  'GOOGLE_CLIENT_ID=…',
-];
-
-function SelfHost() {
-  return (
-    <section id="self-host" className={cn(WRAP, 'grid scroll-mt-4 grid-cols-[minmax(0,1fr)] items-start gap-12 py-16 narrow:py-24 wide:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] wide:gap-16')}>
-      <Reveal className="space-y-10">
-        <h2 className={cn(DISPLAY, 'pb-1 text-[38px] leading-[1.1] narrow:text-[54px]')}>
-          Run it yourself. <em>On what you already have.</em>
-        </h2>
-        <dl className="grid gap-x-10 gap-y-8 narrow:grid-cols-2">
-          {STACK.map(([k, v]) => (
-            <div key={k} className="space-y-2 border-t border-ink pt-4">
-              <dt className="text-[17px] font-semibold text-ink">{k}</dt>
-              <dd className="text-[15px] leading-[23px] text-muted-foreground">{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </Reveal>
-      <Reveal delay={0.1} className="space-y-6 wide:pt-4">
-        <pre className="mono overflow-x-auto border bg-panel p-6 text-[13px] leading-[22px] text-ink">{ENV.join('\n')}</pre>
-        <p className="text-[15px] leading-[24px] text-muted-foreground">
-          Recordings go from the browser straight to your bucket. Nothing passes through us.{' '}
-          <a href={README} className="font-medium text-ink underline underline-offset-4">
-            The README
-          </a>{' '}
-          has every step.
-        </p>
-      </Reveal>
     </section>
   );
 }
@@ -316,10 +238,8 @@ function Footer() {
       <div className={cn(WRAP, 'flex flex-col gap-6 py-10 narrow:flex-row narrow:items-center narrow:justify-between')}>
         <Brand href="/" className="text-on-chrome" />
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-1 font-medium text-on-chrome">
-          <a href={EXTENSION_URL} className="flex h-8 items-center underline-offset-4 hover:underline">Chrome Web Store</a>
+          <a href={EXTENSION_URL} download className="flex h-8 items-center underline-offset-4 hover:underline">Download extension</a>
           <Link href="/rekod" className="flex h-8 items-center underline-offset-4 hover:underline">Open dashboard</Link>
-          <a href={REPO} className="flex h-8 items-center underline-offset-4 hover:underline">GitHub</a>
-          <a href={README} className="flex h-8 items-center underline-offset-4 hover:underline">README</a>
           <Link href="/privacy" className="flex h-8 items-center underline-offset-4 hover:underline">Privacy</Link>
         </nav>
       </div>

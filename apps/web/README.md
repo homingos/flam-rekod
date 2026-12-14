@@ -29,7 +29,7 @@ the button simply does not render.
 ```
 pnpm install
 pnpm db:migrate                     # applies src/lib/db/migrations to DATABASE_URL
-pnpm dev                            # → http://localhost:3100
+pnpm dev                            # → http://localhost:8080
 ```
 
 ```

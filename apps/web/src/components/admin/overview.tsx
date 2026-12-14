@@ -27,7 +27,7 @@ export function StatTiles({ stats: s }: { stats: AdminStats }) {
     ['Workspaces', n(s.workspaces)],
     ['Rekods', n(s.videos + s.screenshots), `${n(s.videos)} videos · ${n(s.screenshots)} screenshots`],
     ['Share links on', n(s.shared)],
-    ['Unfinished uploads', n(s.processing), 'Deleted by the daily cleanup after a day'],
+    ['Unfinished uploads', n(s.processing), 'Started but never sent; nothing deletes them'],
     ['Storage used', bytes(used), s.unsized ? `${n(s.unsized)} older files not counted` : 'Every file in the bucket'],
     ['Database', bytes(s.dbBytes)],
   ];

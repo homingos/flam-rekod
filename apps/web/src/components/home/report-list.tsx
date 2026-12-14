@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRight, Camera, Check, Link2, Loader2, Play, Trash2, Video, X } from 'lucide-react';
+import { Camera, Download, Check, Link2, Loader2, Play, Trash2, Video, X } from 'lucide-react';
 import { ago, clock } from '@/lib/format';
 import { GRID } from '@/components/skeletons';
 import { Shortcut } from '@/components/home/shortcut';
-import { EXTENSION_URL } from '@/components/install-steps';
+import { EXTENSION_URL, INSTALL_STEPS } from '@/components/install-steps';
 import { useCopy } from '@/components/report/copy-button';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -86,9 +86,14 @@ function FirstRun() {
       <h2 className="text-xl">No rekods yet</h2>
       <ol className="space-y-6">
         <Step n={1} title="Install the extension">
-          <a href={EXTENSION_URL} target="_blank" rel="noopener" className={buttonVariants({ size: 'sm' })}>
-            Add to Chrome <ArrowUpRight />
-          </a>
+          <div className="space-y-3">
+            <a href={EXTENSION_URL} download className={buttonVariants({ size: 'sm' })}>
+              Download extension <Download />
+            </a>
+            <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
+              {INSTALL_STEPS.slice(0, 3).map((s, i) => <li key={i}>{s}</li>)}
+            </ol>
+          </div>
         </Step>
         <Step n={2} title="You're already connected">
           <p className="text-muted-foreground">Being signed in here is the connection. There is nothing to paste.</p>

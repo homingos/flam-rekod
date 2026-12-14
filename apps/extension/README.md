@@ -46,7 +46,7 @@ It looks for a session on these dashboards, in this order, and uploads to
 whichever one it finds first:
 
 - `https://rekody.vercel.app`
-- `http://localhost:3100` (the dev server)
+- `http://localhost:8080` (the dev server)
 
 Signing out of the dashboard signs the extension out too.
 

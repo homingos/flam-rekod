@@ -10,6 +10,7 @@ import type { BlobStore } from './types.ts';
  */
 const drivers: Record<string, () => Promise<BlobStore>> = {
   s3: async () => (await import('./s3.ts')).s3Store,
+  resource: async () => (await import('./resource.ts')).resourceStore,
 };
 
 let loading: Promise<BlobStore> | undefined;
@@ -36,4 +37,4 @@ const facade: BlobStore = {
 
 export const blob = (): BlobStore => facade;
 export const { presignUpload, presignDownload, removeObject, readJson } = facade;
-export type { BlobStore } from './types.ts';
+export type { BlobStore, Upload } from './types.ts';

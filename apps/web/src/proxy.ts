@@ -18,10 +18,9 @@ import { olderThan } from './lib/version';
  *  - /login, and /api/auth (Better Auth's own routes, the Google callback too)
  *  - /api/v1: the extension's API, which authenticates by Bearer itself
  *  - /c/, /v/ (and the legacy /s/) <token>: share pages — the token is the credential
- *  - /api/cron: Vercel's scheduler, which authenticates by CRON_SECRET itself
  *  - /api/health (excluded by the matcher, it never runs this at all)
  */
-const OPEN = ['/privacy', '/login', '/api/auth', '/api/v1', '/api/cron', '/c/', '/v/', '/s/'];
+const OPEN = ['/privacy', '/login', '/api/auth', '/api/v1', '/c/', '/v/', '/s/'];
 
 export function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;

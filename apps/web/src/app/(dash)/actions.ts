@@ -61,11 +61,6 @@ export async function shareToken(id: string) {
   return t;
 }
 
-export async function revokeShare(id: string) {
-  const a = await requireActor();
-  await reports.revokeShare(a.workspaceId, id);
-}
-
 /** Better Auth checks membership, and workspaceOf() re-checks per request.
  *  The caller must router.refresh(): the new cookie reaches cookies() in this
  *  round trip but not headers(), which getSession() reads. */

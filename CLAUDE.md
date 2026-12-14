@@ -50,14 +50,20 @@ lookups) and `transaction: false` (a standalone `mongod` refuses transactions).
 which its adapter never does (without them concurrent sign-ups duplicate a
 user). There are no migrations. The video cap is a `readyVideos` counter on the
 user doc, `$inc`ed conditionally, then the report flips `processing → ready`
-(undone if the flip matches nothing); `recountVideos` repairs drift and runs
-from the cleanup purge. Because `database` is loaded lazily, **`auth()` is
+(undone if the flip matches nothing); `recountVideos` repairs drift, from
+`purgeAbandoned()`, which nothing calls now. Because `database` is loaded lazily, **`auth()` is
 async** — `await auth()`.
 
 **Storage is a registry too.** `lib/storage/types.ts` is `BlobStore`,
-`s3.ts` the only adapter, `index.ts` the lazy `blob()` chooser
-(`STORAGE_DRIVER`, default `s3`). Callers use `blob().presignUpload(…)` etc.
-A new bucket API is one file plus one entry.
+`s3.ts` (any S3-compatible bucket, HMAC keys in env) and `resource.ts` (Flam's
+resource-svc, the Talking Avatar upload API) the adapters, `index.ts` the lazy
+`blob()` chooser (`STORAGE_DRIVER`, default `s3`). Callers use
+`blob().presignUpload(…)` etc. A new bucket API is one file plus one entry.
+`presignUpload` returns the key to store, because resource-svc picks its own
+paths, plus any headers the PUT must carry (its `X-Goog-Meta-Filename`), which
+`/api/v1/reports` hands the extension as `headers`. **resource-svc's bucket is
+public and it has no delete**: dev only (`resource.ts` lists the costs). The
+`S3_*` vars are required only for `s3`.
 
 **Every table lives in the `rekod` Postgres schema, never `public`.** On
 Supabase, `public` is served to the publishable key by the Data API, and with no
@@ -114,11 +120,11 @@ of the capture, not when Send is pressed. It does **not** HEAD the files or reco
 the extension calls it only after every PUT answered 200, and those checks cost
 ~1s. Create is two plain inserts, not a transaction, for the same reason.
 
-**Every database round trip is the latency budget.** The Supabase project is in
-Seoul (`ap-northeast-2`); from a laptop each query is ~150ms, so the dev server
+**Every database round trip is the latency budget.** The database (MongoDB Atlas,
+`dev0`) and resource-svc's bucket are in Mumbai (asia-south1); from a laptop each query is ~150ms, so the dev server
 is slow for a reason that production does not share: an upload there is ~4s, most of it Better
 Auth's Bearer session lookup (~550ms, several queries) plus the workspace
-lookup. `apps/web/vercel.json` pins functions to `icn1` (Seoul) so production
+lookup. `apps/web/vercel.json` pins functions to `bom1` (Mumbai, 14 Dec 2026) so production
 queries are same-region. Move the database, move that line with it; a mismatch
 multiplies every page and every upload. **Logs and network are files, not columns**: five minutes of
 them does not fit a serverless request body. Only `ready` reports are listed or
@@ -137,8 +143,9 @@ extension's pre-capture check and fails open; the server is the real gate.
 Every refusal carries a `message` for people (and optionally a `path`), which
 the extension shows as is — a new rule is a server change, not an extension
 release. `X-ReKod-Version` + `MIN_EXTENSION_VERSION` is the kill switch for old
-installs. `/api/cron/cleanup` (daily, `CRON_SECRET`) purges `processing` rows
-older than a day, with their files.
+installs. **There is no cleanup job** (removed 14 Dec 2026): `processing` rows
+nobody sent stay, with their files. `purgeAbandoned()` is kept and tested but
+nothing calls it, and with it Mongo's `recountVideos` drift repair.
 
 **`/admin` is the one place that reads across workspaces** (25 Nov 2026).
 `ADMIN_EMAILS` (comma-separated, env) decides who may open it; `requireAdmin()`
@@ -160,11 +167,13 @@ message in production.
 **The S3 keys and `BETTER_AUTH_SECRET` are the god keys now.** Server env only,
 never `NEXT_PUBLIC_`. Supabase's S3 access keys bypass its storage RLS.
 
-**Share links are copyable forever and revocable.** Every report is born with a
+**Share links are copyable forever, and not revocable** (14 Dec 2026). Every report is born with a
 `share_token` — a random v4 UUID (122 bits; tokens minted before 1 Oct 2026 are
 64 hex and still valid), stored **plain**, not hashed, precisely so the owner
-can copy the same link any number of times. "Stop sharing" nulls it; the next
-copy mints a new one. **The link carries the token, never the report id**: the
+can copy the same link any number of times. There is no "Stop sharing": the
+files are in resource-svc's public bucket, so killing the link would promise a
+privacy it cannot give. A link dies only with its rekod. `revokeShare()` in
+`reports.ts` and its tenancy assertions are kept, with no caller. **The link carries the token, never the report id**: the
 id is time-ordered and cannot be revoked. `/c/<token>` (with DevTools) and
 `/v/<token>` (video only) both read through `sharedReport()`, the one unscoped
 read: explicit columns, so the workspace, the creator and the token never reach
@@ -197,14 +206,30 @@ extension lives in `apps/extension/` and not at the repo root — the root holds
 dependency tree inside `apps/extension/`. Load unpacked from `apps/extension/`,
 never from the root.
 
-**The extension ships to the Chrome Web Store** (live 15 Oct 2026,
-`EXTENSION_URL` in `components/install-steps.tsx`; there is no zip download
-any more). `pnpm ext:store` writes the upload (manifest at the zip's root) to
-the Desktop; bump `manifest.json`'s version first. Every permission must be used and justified —
-adding one later disables the extension for every user until they accept it.
-`apps/web/src/app/privacy/page.tsx` is the policy the listing links to: what the
-extension captures, when it leaves the browser and what redaction covers. Change
-capture, upload or `redact.js`, and change that page with it.
+**This copy is Flam's internal build, "Flam Rekod", and is not on the Chrome
+Web Store** (14 Dec 2026; the public Rekod lives in its own repo). It is
+downloaded from the site and loaded unpacked: `EXTENSION_URL` in
+`components/install-steps.tsx` is `/flam-rekod-extension.zip`, which `pnpm
+ext:zip` builds into `apps/web/public/` (gitignored) at the start of every
+`dev` and `build` — so the zip is always the source as it is. `INSTALL_STEPS`
+there is the one set of unpack instructions (landing page and first-run).
+Production is `https://flam-rekod.vercel.app`, in `DASH_ORIGINS` and
+`host_permissions`. Every permission must be used and justified.
+
+**Rule: every change under `apps/extension/` reaches people through the
+website's zip, and only through it.** With any such change, in the same commit:
+1. Bump `version` in `apps/extension/manifest.json`. It is how anyone can tell
+   their unpacked copy is old: an unpacked extension never updates itself.
+2. Run `pnpm -C apps/web ext:zip` (or restart `pnpm dev`): a dev server that is
+   already running built the zip at its start and still serves the old one.
+3. Deploy. Vercel's `build` rebuilds the zip from the committed source, so the
+   site serves exactly what was committed.
+
+Never commit the zip, edit it by hand, or link an extension from anywhere else.
+`apps/web/src/app/privacy/page.tsx` is the policy: what the extension captures,
+when it leaves the browser, where it is stored (resource-svc's **public** bucket,
+no delete) and what redaction covers. Change capture, upload, storage or
+`redact.js`, and change that page with it.
 
 **The extension is authenticated, but it never signs in.** `auth.js` reads the
 dashboard's session cookie via `chrome.cookies` — from the first origin in
@@ -385,7 +410,7 @@ from a pool can interleave there; the test is sequential. Real Postgres has no
 such problem. Given `mongo` it runs the same assertions against
 `mongodb-memory-server`.
 
-`apps/web/` uses **pnpm**; `pnpm dev` serves :3100 (pinned with `-p`, because
+`apps/web/` uses **pnpm**; `pnpm dev` serves :8080 (pinned with `-p`, because
 `apps/extension/auth.js` lists that origin). `pnpm lint` is clean — no warnings,
 no errors. Keep it that way.
 

@@ -96,4 +96,4 @@ const zip = Buffer.concat([...locals, dir, end]);
 const arg = process.argv[2];
 const dest = arg && !arg.startsWith('-') ? arg : join(homedir(), 'Desktop', `rekod-${manifest.version}-chrome-web-store.zip`);
 writeFileSync(dest, zip);
-console.log(`Rekod ${manifest.version} for the Chrome Web Store: ${files.length} files, ${(zip.length / 1024).toFixed(0)} KB\n  wrote ${dest}`);
+console.log(`${manifest.name} ${manifest.version}: ${files.length} files, ${(zip.length / 1024).toFixed(0)} KB\n  wrote ${dest}`);

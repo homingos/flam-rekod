@@ -31,19 +31,24 @@ const schema = z.object({
   /** Comma-separated emails that may open /admin. Empty: nobody can. */
   ADMIN_EMAILS: list,
 
-  S3_ENDPOINT: z.url(),
+  // Required when STORAGE_DRIVER is s3 (the default); checked below.
+  S3_ENDPOINT: unsetIfEmpty(z.url()),
   S3_REGION: z.string().default('us-east-1'),
-  S3_BUCKET: z.string().min(1),
-  S3_ACCESS_KEY_ID: z.string().min(1),
-  S3_SECRET_ACCESS_KEY: z.string().min(1),
+  S3_BUCKET: unsetIfEmpty(z.string()),
+  S3_ACCESS_KEY_ID: unsetIfEmpty(z.string()),
+  S3_SECRET_ACCESS_KEY: unsetIfEmpty(z.string()),
+  /** Required when STORAGE_DRIVER is resource, e.g. https://fi.development.flamapis.com/resource-svc */
+  RESOURCE_SVC_URL: unsetIfEmpty(z.url()),
 
-  /** Bearer for /api/cron/cleanup. Unset: the job refuses every caller. */
-  CRON_SECRET: unsetIfEmpty(z.string().min(16)),
   /** e.g. 0.3.0. Older extensions (or ones sending no version) get a 426
    *  "please update" from /api/v1. Unset: every version is accepted. */
   MIN_EXTENSION_VERSION: unsetIfEmpty(z.string().regex(/^\d+(\.\d+)*$/)),
-  /** Bucket adapter. s3 is the only one; any S3-compatible bucket works. */
-  STORAGE_DRIVER: unsetIfEmpty(z.enum(['s3'])),
+  /** Bucket adapter: s3 (default, any S3-compatible bucket) or resource (resource-svc). */
+  STORAGE_DRIVER: unsetIfEmpty(z.enum(['s3', 'resource'])),
+}).superRefine((e, ctx) => {
+  const need = e.STORAGE_DRIVER === 'resource' ? (['RESOURCE_SVC_URL'] as const)
+    : (['S3_ENDPOINT', 'S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'] as const);
+  for (const k of need) if (!e[k]) ctx.addIssue({ code: 'custom', path: [k], message: `required for STORAGE_DRIVER=${e.STORAGE_DRIVER ?? 's3'}` });
 });
 
 export type ServerEnv = z.infer<typeof schema>;

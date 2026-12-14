@@ -82,21 +82,21 @@ Edit `apps/web/.env.local`. The local defaults already match the compose file;
 you fill in three things:
 
 - `BETTER_AUTH_SECRET`: `openssl rand -base64 32` (32 characters minimum).
-- `BETTER_AUTH_URL`: `http://localhost:3100`, already set.
+- `BETTER_AUTH_URL`: `http://localhost:8080`, already set.
 - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: in the
   [Google Cloud console](https://console.cloud.google.com/apis/credentials)
   create an **OAuth client ID** of type *Web application* with the authorized
   redirect URI `<BETTER_AUTH_URL>/api/auth/callback/google`, i.e.
-  `http://localhost:3100/api/auth/callback/google` here.
+  `http://localhost:8080/api/auth/callback/google` here.
 
 Then apply the migrations (Postgres only) and start the app:
 
 ```sh
 pnpm -C apps/web db:migrate
-pnpm dev                                # http://localhost:3100
+pnpm dev                                # http://localhost:8080
 ```
 
-Open <http://localhost:3100> and sign in with Google. Every user gets a personal
+Open <http://localhost:8080> and sign in with Google. Every user gets a personal
 workspace on first sign-in. `GET /api/health` answers 200 when the database is
 reachable.
 
@@ -174,16 +174,10 @@ Vercel is the documented path.
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | yes, to sign in | Both or nobody can log in |
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | yes | |
 | `S3_REGION` | no | Default `us-east-1` |
-| `CRON_SECRET` | recommended | 16+ characters. Unset, the cleanup job refuses every caller. |
 | `DISABLE_SIGNUP` | no | `true`: nobody new can sign up |
 | `ALLOWED_EMAIL_DOMAINS` | no | Comma-separated, e.g. `yourorg.com`. Empty: any domain. |
 | `MIN_EXTENSION_VERSION` | no | e.g. `0.3.2`. Older extensions get "please update". Unset: any version. |
-| `STORAGE_DRIVER` | no | Only `s3` exists |
-
-**Cleanup cron.** `vercel.json` schedules `GET /api/cron/cleanup` daily at 04:00
-UTC, and Vercel sends `Authorization: Bearer $CRON_SECRET`. It deletes uploads
-nobody finished (older than a day), files included. Off Vercel, call it from any
-scheduler: `curl -H "Authorization: Bearer $CRON_SECRET" https://rekod.example.com/api/cron/cleanup`.
+| `STORAGE_DRIVER` | no | `s3` (default) or `resource` (resource-svc: public bucket, no delete, dev only); `resource` needs `RESOURCE_SVC_URL` |
 
 ### 6. Point the extension at your server
 
@@ -194,7 +188,7 @@ for origins it is told about. Two edits in `apps/extension/`:
    The first entry is also where the popup's Log in button goes.
 
    ```js
-   const DASH_ORIGINS = ['https://rekod.example.com', 'http://localhost:3100'];
+   const DASH_ORIGINS = ['https://rekod.example.com', 'http://localhost:8080'];
    ```
 
 2. [`manifest.json`](apps/extension/manifest.json): add a `host_permissions`
@@ -237,8 +231,6 @@ pnpm set-plan you@example.com free 50    # or any number
 | Upload or playback returns `SignatureDoesNotMatch` | `S3_REGION` or `S3_ENDPOINT` does not match the bucket; or the keys are wrong. |
 | Extension says you are signed out | Your origin is not in `DASH_ORIGINS`, has no `host_permissions` entry, or you are not signed in on that exact origin (`localhost` is not `127.0.0.1`). Reload the extension after editing. |
 | Extension says "please update" | `MIN_EXTENSION_VERSION` is higher than the installed `manifest.json` version. |
-| Cleanup cron returns 401 | `CRON_SECRET` is unset, so the job refuses every caller. |
-| Every request fails with "Missing or invalid server env: CRON_SECRET" | `CRON_SECRET` is set but shorter than 16 characters; `serverEnv()` rejects it. |
 
 ## Checks
 

@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useSyncExternalStore } from 'react';
-import { Check, ChevronDown, Globe, Link2, Loader2, Play, Unlink } from 'lucide-react';
-import { revokeShare, shareToken as fetchToken } from '@/app/(dash)/actions';
+import { Check, ChevronDown, Globe, Link2, Loader2, Play } from 'lucide-react';
+import { shareToken as fetchToken } from '@/app/(dash)/actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -26,14 +26,16 @@ const shareUrl = (origin: string, token: string, m: Mode) => `${origin}/${m === 
 
 type Props = {
   id: string;
-  /** Null only after "Stop sharing"; the next copy mints a new one. */
+  /** Every report is born with one; null only on rows from before that, and the first copy mints it.
+   *  There is no Stop sharing (14 Dec 2026): the files sit in a public bucket, so
+   *  killing the link would promise a privacy it cannot give. Deleting the rekod ends the link. */
   shareToken: string | null;
 };
 
 export function ShareButton({ id, shareToken }: Props) {
   const [token, setTokenState] = useState(shareToken);
   const md = useReportMarkdown();
-  // The Markdown's link follows the token: minted here, dead after Stop sharing.
+  // The Markdown's link follows the token, minted here when it was missing.
   const setToken = (t: string | null) => { setTokenState(t); md?.setShareToken(t); };
   const [mode, setMode] = useState<Mode>('devtools');
   const [err, setErr] = useState<string | null>(null);
@@ -43,7 +45,7 @@ export function ShareButton({ id, shareToken }: Props) {
   const origin = useOrigin();
   const link = token && origin ? shareUrl(origin, token, mode) : null;
 
-  /** The same token every time; only after "Stop sharing" is a new one minted. */
+  /** The same token every time. */
   async function copy(m: Mode = mode) {
     setBusy(true);
     setErr(null);
@@ -54,20 +56,6 @@ export function ShareButton({ id, shareToken }: Props) {
       await navigator.clipboard.writeText(shareUrl(origin, t, m));
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  /** Kills the current link for everyone holding it. */
-  async function stop() {
-    setBusy(true);
-    setErr(null);
-    try {
-      await revokeShare(id);
-      setToken(null);
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
     } finally {
@@ -132,12 +120,6 @@ export function ShareButton({ id, shareToken }: Props) {
               {copied ? <Check /> : <Link2 />} {copied ? 'Copied' : 'Copy'}
             </Button>
           </div>
-
-          {token ? (
-            <Button variant="destructive" size="sm" className="w-fit" onClick={stop} disabled={busy}>
-              <Unlink /> Stop sharing
-            </Button>
-          ) : null}
 
           {err ? (
             <p role="alert" className="text-xs text-error">
