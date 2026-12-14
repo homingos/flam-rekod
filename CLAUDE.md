@@ -393,9 +393,16 @@ pnpm lint
 pnpm build
 ```
 
-CI (`.github/workflows/ci.yml`) is one job, one check, on every push and PR:
+CI (`.github/workflows/ci.yml`) is one check, `check`, on every push and PR:
 these four, then `pnpm audit --prod --audit-level=high`. `pnpm test` covers both
 adapters. Deliberately simple (8 Oct 2026): no security workflow, no Dependabot.
+**CD is the same workflow's `deploy` job (14 Dec 2026):** on a push to `main`,
+after `check` passes, it runs `vercel pull` / `vercel build` / `vercel deploy
+--prebuilt --prod` with the pinned pnpm and Node 24, then requires
+`https://flam-rekod.vercel.app/api/health` to answer 200. It is the only way
+production deploys: `apps/web/vercel.json` sets `git.deploymentEnabled: false`,
+so connecting Vercel's Git integration cannot ship a commit CI has not passed.
+No preview deploys: Google sign-in only redirects to the production origin.
 There is no Docker setup (removed 14 Dec 2026): local dev points `.env.local` at
 a real database and resource-svc, as `apps/web/.env.example` shows.
 
