@@ -360,12 +360,11 @@
     const media = m.kind === 'shot'
       ? `screenshot${m.dims ? ` ${m.dims}` : ''}`
       : `${fmt(m.dur || 0)} video`;
-    // `m.mic` only ever arrives while AUDIO is on in offscreen.js, which it is
-    // not: recordings are silent, so there is nothing to announce. Kept because
-    // a mic that was asked for and refused is the one capture failure nothing
-    // else shows — the video looks fine and is silent where a voice should be.
+    // A mic that was asked for and did not arrive is the one capture failure
+    // nothing else shows — the video looks fine and is silent where a voice
+    // should be. `micWhy` is from offscreen.js's fixed MIC_WHY set, never free text.
     const audio = m.mic === 'on' ? '<span>mic</span>'
-      : m.mic === 'denied' ? '<span class="warn">⚠ no mic — permission refused</span>' : '';
+      : m.mic === 'denied' ? `<span class="warn">⚠ no mic — ${m.micWhy || 'permission not allowed'}</span>` : '';
     // Both fields are optional and neither is a comment: the title and the
     // description are the report's own, editable later on the dashboard. The
     // comment thread only ever grows there. See schema-comments.sql.

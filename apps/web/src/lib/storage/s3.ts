@@ -17,8 +17,8 @@ let client: AwsClient | undefined;
 const aws = () => {
   const e = serverEnv();
   return (client ??= new AwsClient({
-    accessKeyId: e.S3_ACCESS_KEY_ID,
-    secretAccessKey: e.S3_SECRET_ACCESS_KEY,
+    accessKeyId: e.S3_ACCESS_KEY_ID!,
+    secretAccessKey: e.S3_SECRET_ACCESS_KEY!,
     service: 's3',
     region: e.S3_REGION,
   }));
@@ -27,7 +27,7 @@ const aws = () => {
 const objectUrl = (key: string) => {
   const e = serverEnv();
   const path = key.split('/').map(encodeURIComponent).join('/');
-  return new URL(`${e.S3_ENDPOINT.replace(/\/$/, '')}/${e.S3_BUCKET}/${path}`);
+  return new URL(`${e.S3_ENDPOINT!.replace(/\/$/, '')}/${e.S3_BUCKET}/${path}`);
 };
 
 async function presign(method: 'GET' | 'PUT', key: string, seconds: number, bytes?: number) {
@@ -40,10 +40,11 @@ async function presign(method: 'GET' | 'PUT', key: string, seconds: number, byte
   return signed.url;
 }
 
-/** 15 minutes: long enough to upload a 3-minute video on a slow link. The
+/** 15 minutes: long enough to upload a 5-minute video on a slow link. The
  *  exact size is signed in — that is the only size cap a direct upload has. */
-const presignUpload = (key: string, bytes: number, seconds = 900) => presign('PUT', key, seconds, bytes);
-/** Short on purpose — see "Old signed URLs keep working" in ROADMAP.md. */
+const presignUpload = async (key: string, bytes: number) => ({ url: await presign('PUT', key, 900, bytes), key });
+/** Short on purpose: a signed URL keeps working until it expires, even after
+ *  the report is deleted or its share link ends. */
 const presignDownload = (key: string, seconds = 900) => presign('GET', key, seconds);
 
 async function removeObject(key: string) {
@@ -65,7 +66,7 @@ export async function* listObjects(): AsyncGenerator<{ key: string; size: number
   const e = serverEnv();
   let token: string | undefined;
   do {
-    const url = new URL(`${e.S3_ENDPOINT.replace(/\/$/, '')}/${e.S3_BUCKET}`);
+    const url = new URL(`${e.S3_ENDPOINT!.replace(/\/$/, '')}/${e.S3_BUCKET}`);
     url.searchParams.set('list-type', '2');
     if (token) url.searchParams.set('continuation-token', token);
     const res = await aws().fetch(url.toString());

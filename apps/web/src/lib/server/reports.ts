@@ -178,6 +178,7 @@ export async function setPlan(email: string, plan: Plan, videos: number = PLANS[
 export type Refusal = { refused: 'videos' | 'rate' | 'size'; message: string };
 
 const mb = (n: number) => `${Math.round(n / 2 ** 20)} MB`;
+type Slot = 'media' | 'poster' | 'logs' | 'network';
 
 /** Creates the row in `processing` and hands back one presigned PUT per file.
  *  The bytes go extension → bucket; this server never sees them.
@@ -188,7 +189,7 @@ const mb = (n: number) => `${Math.round(n / 2 ** 20)} MB`;
  *  is minted here so both inserts can name it. */
 export async function createReport(
   ws: string, userId: string, input: z.infer<typeof CreateInput>,
-): Promise<Refusal | { id: string; uploads: Partial<Record<'media' | 'poster' | 'logs' | 'network', string>> }> {
+): Promise<Refusal | { id: string; uploads: Partial<Record<Slot, string>>; headers: Partial<Record<Slot, Record<string, string>>> }> {
   const type = input.media?.startsWith('image/') ? 'screenshot' as const : 'video' as const;
   const files: { kind: Kind; mime: string; bytes: number }[] = [
     ...(input.media ? [{ kind: type, mime: input.media.split(';')[0], bytes: input.sizes.media ?? 0 }] : []),
@@ -219,18 +220,27 @@ export async function createReport(
 
   const id = uuidv7();
 
+  // Signed before the insert: a store may pick its own path (resource.ts), and
+  // the row records that path. The media's Content-Type is the extension's
+  // full mime (codecs included) — resource-svc signs it in.
+  const signed = await Promise.all(files.map((f) =>
+    blob().presignUpload(keyFor(ws, id, f.kind), f.bytes, f.kind === type && input.media ? input.media : f.mime)));
+
   await store().insertReport({
     id, workspaceId: ws, createdBy: userId, type,
     title: input.title, description: input.description || null,
     pageUrl: input.pageUrl ?? null, project: input.project ?? null,
     t0: input.t0, durationMs: input.durationMs ?? null, env: input.env,
-  }, files.map((f) => ({ kind: f.kind, mimeType: f.mime, storageKey: keyFor(ws, id, f.kind), sizeBytes: f.bytes })));
+  }, files.map((f, i) => ({ kind: f.kind, mimeType: f.mime, storageKey: signed[i].key, sizeBytes: f.bytes })));
 
-  const uploads: Partial<Record<'media' | 'poster' | 'logs' | 'network', string>> = {};
-  for (const f of files) {
-    uploads[f.kind === 'logs' || f.kind === 'network' || f.kind === 'poster' ? f.kind : 'media'] = await blob().presignUpload(keyFor(ws, id, f.kind), f.bytes);
-  }
-  return { id, uploads };
+  const uploads: Partial<Record<Slot, string>> = {};
+  const headers: Partial<Record<Slot, Record<string, string>>> = {};
+  files.forEach((f, i) => {
+    const slot = f.kind === 'logs' || f.kind === 'network' || f.kind === 'poster' ? f.kind : 'media';
+    uploads[slot] = signed[i].url;
+    if (signed[i].headers) headers[slot] = signed[i].headers;
+  });
+  return { id, uploads, headers };
 }
 
 /** What the composer knows only once you press Send. The extension uploads

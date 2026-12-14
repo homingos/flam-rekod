@@ -29,7 +29,7 @@ async function build() {
     // Auth's /sign-up/email would still take accounts from a curl. Google
     // verifies the address, which also makes one person, one account, harder
     // to dodge for the plan limits. Turning it back on needs SMTP first
-    // (verification, reset) — see ROADMAP.
+    // (verification, reset).
     emailAndPassword: { enabled: false },
     socialProviders: google,
     // Google verifies the email it hands back, so a Google sign-in with the

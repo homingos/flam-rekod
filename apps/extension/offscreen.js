@@ -3,8 +3,10 @@
 // fjSession() is NOT callable here — it needs chrome.cookies, which only the
 // worker and popup have — so upload() asks the worker for the session.
 
-const CAP_MS = 180_000;
-const WINDOW_MS = 300_000;
+const CAP_MS = 300_000;   // 5 min (14 Dec 2026). WINDOW_MS here and in capture.js moves with it
+// The cap plus 2 min: a full-length recording still keeps at least 2 minutes
+// from before Record (a shorter one up to 5). Same value in capture.js.
+const WINDOW_MS = 420_000;
 const MAX = 2000;              // ponytail: entry ceiling per tab. Raise if long sessions truncate.
 // Sound is on: the captured tab's (or window's) audio rides along with the
 // video, plus the mic when the popup's switch is on (10 Nov 2026). This one flag
@@ -27,7 +29,15 @@ let mime = 'video/webm';
 let ctx = null, micStream = null;   // the audio graph, torn down in halt()
 // Read by the composer, so they outlive halt() — which nulls micStream before
 // stop() gets to describe the recording.
-let micWanted = false, micOn = false;
+let micWanted = false, micOn = false, micWhy = null;
+// Why the mic did not arrive, in words for the composer. A fixed set, never the
+// browser's own message: the widget puts it into the page's HTML.
+const MIC_WHY = {
+  NotAllowedError: 'permission not allowed',
+  NotFoundError: 'no microphone found',
+  NotReadableError: 'microphone busy, or blocked in macOS settings',
+  OverconstrainedError: 'microphone unavailable',
+};
 
 const trim = (a) => {
   const cut = Date.now() - WINDOW_MS;
@@ -184,8 +194,14 @@ async function start(streamId, tabId, mic, screen) {
   // The mic is optional and its permission is granted on an extension PAGE —
   // an offscreen document has no window to prompt from. Denied means record
   // without it, never fail the recording. See popup.js.
+  micWhy = null;
   micStream = AUDIO && mic
-    ? await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => null)
+    ? await navigator.mediaDevices.getUserMedia({ audio: true }).catch((e) => {
+      // Loud: this is the one failure the recording itself cannot show.
+      console.warn('[rekod] mic refused, recording without it:', e?.name, e?.message);
+      micWhy = MIC_WHY[e?.name] || 'microphone failed';
+      return null;
+    })
     : null;
   // Remembered so the composer can say so. A mic that was asked for and did not
   // arrive is the one failure worth a word: everything else about the recording
@@ -252,7 +268,7 @@ async function stop() {
   pre = preupload(tabId, t0);
   toTab(tabId, {
     t: 'state', s: 'compose', kind: 'video', t0, dur: Date.now() - t0,
-    mic: micWanted ? (micOn ? 'on' : 'denied') : null,
+    mic: micWanted ? (micOn ? 'on' : 'denied') : null, micWhy,
     logs: e.filter((x) => x.kind === 'console').length,
     net: e.filter((x) => x.kind === 'net').length,
   });
@@ -354,22 +370,23 @@ function preupload(tabId, t0) {
     const network = json(entries.filter((e) => e.kind === 'net'));
     // Videos only; the screenshot is its own thumbnail.
     const poster = shot ? null : await makePoster(blob);
-    const { id, uploads } = await retry(() => api(session, '/api/v1/reports', {
+    const { id, uploads, headers = {} } = await retry(() => api(session, '/api/v1/reports', {
       t0, durationMs: shot ? null : Date.now() - t0, media: media ? media.type : null,
       sizes: { media: media?.size, poster: poster?.size || undefined, logs: logs.size, network: network.size },
     }));
 
-    // The bytes, straight to the bucket.
-    const put = (url, body, type) => retry(async () => {
-      const r = await fetch(url, { method: 'PUT', headers: { 'Content-Type': type }, body });
+    // The bytes, straight to the bucket. `headers[slot]`: extra headers the
+    // server's store signed in (resource-svc's X-Goog-Meta-Filename); none for S3.
+    const put = (slot, body, type) => retry(async () => {
+      const r = await fetch(uploads[slot], { method: 'PUT', headers: { 'Content-Type': type, ...headers[slot] }, body });
       if (!r.ok) throw new Error(`upload ${r.status}`);
     });
     await Promise.all([
-      media && put(uploads.media, media, media.type),
+      media && put('media', media, media.type),
       // Best-effort: a poster that fails to land must not fail the upload; the card falls back.
-      poster && uploads.poster && put(uploads.poster, poster, 'image/webp').catch(() => {}),
-      put(uploads.logs, logs, 'application/json'),
-      put(uploads.network, network, 'application/json'),
+      poster && uploads.poster && put('poster', poster, 'image/webp').catch(() => {}),
+      put('logs', logs, 'application/json'),
+      put('network', network, 'application/json'),
     ]);
     return { id, session };
   })();

@@ -9,7 +9,7 @@
   if (window.__fjCapture) return;
   window.__fjCapture = 1;
 
-  const WINDOW_MS = 300_000;   // must exceed the 3-min video cap
+  const WINDOW_MS = 420_000;   // the 5-min video cap + 2 min of before-Record; same as offscreen.js
   const MAX = 5000;            // memory backstop; time is the primary rule
   const BODY_CAP = 100_000;
 

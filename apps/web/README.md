@@ -13,10 +13,9 @@ server actions for the dashboard, and `src/lib/server` for the rules.
 
 ## Setup
 
-**1. Services.** Any Postgres and any S3-compatible bucket. Locally, from the
-repo root: `docker compose -f docker-compose.dev.yml up`, then create the bucket
-once with `curl -X PUT http://localhost:8333/rekod`. For Supabase: the
-transaction-pooler connection string, and the Storage S3 endpoint + access keys.
+**1. Services.** A MongoDB (or Postgres) URL, and storage: Flam's resource-svc
+(`STORAGE_DRIVER=resource`) or any S3-compatible bucket. There is no Docker
+setup; `.env.example` shows the values.
 
 **2. Env.** `cp .env.example .env.local` and fill it in — every value is
 commented there. `BETTER_AUTH_SECRET` is `openssl rand -base64 32`. For Google,
@@ -28,12 +27,12 @@ the button simply does not render.
 
 ```
 pnpm install
-pnpm db:migrate                     # applies src/lib/db/migrations to DATABASE_URL
-pnpm dev                            # → http://localhost:3100
+pnpm db:migrate                     # Postgres only: applies src/lib/db/migrations
+pnpm dev                            # → http://localhost:8080
 ```
 
 ```
-pnpm test         # timeline merge, pre-roll signs, and the tenancy test (no Docker needed)
+pnpm test         # timeline merge, pre-roll signs, and the tenancy test (no database needed)
 pnpm typecheck
 ```
 
@@ -96,6 +95,5 @@ word, and failure counts pair the colour with an icon and a number.
 
 ## Not built yet
 
-See [`../ROADMAP.md`](../ROADMAP.md) — its progress log lists what each phase
-left for later (password reset, settings pages, extension API keys, team
-workspaces).
+Password sign-in (needs SMTP for verification and reset), settings pages,
+extension API keys, team workspaces.

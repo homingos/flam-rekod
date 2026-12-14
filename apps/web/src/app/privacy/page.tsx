@@ -1,16 +1,18 @@
 import type { Metadata } from 'next';
 import { Brand } from '@/components/shell/brand';
 
-/** The privacy policy the Chrome Web Store listing links to. Static and open
- *  (proxy.ts lets /privacy through without a cookie). Every claim here is a
- *  fact about apps/extension/ and apps/web/ — change the code, change this. */
+/** The privacy policy of Flam's internal build. Static and open (proxy.ts lets
+ *  /privacy through without a cookie). Every claim here is a fact about
+ *  apps/extension/ and apps/web/ — change the code, change this. Storage is
+ *  resource-svc (lib/storage/resource.ts): a public bucket with no delete, and
+ *  there is no cleanup job; the storage and deleting sections say so. */
 export const metadata: Metadata = {
-  title: 'Privacy policy · Rekod',
-  description: 'What the Rekod extension and dashboard collect, when it leaves your browser, and how to delete it.',
+  title: 'Privacy policy · Flam Rekod',
+  description: 'What the Flam Rekod extension and dashboard collect, when it leaves your browser, where it is stored and who can see it.',
 };
 
-const UPDATED = '12 October 2026';
-const CONTACT = 'rawataditya795@gmail.com';
+const UPDATED = '14 December 2026';
+const CONTACT = 'aditya.rawat@flamapp.com';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -34,7 +36,8 @@ export default function Privacy() {
           <h1 className="text-2xl text-ink">Privacy policy</h1>
           <p className="mono text-xs">Last updated {UPDATED}</p>
           <p>
-            Rekod is a Chrome extension and a dashboard at rekody.vercel.app for filing bug reports: it records a
+            Flam Rekod is Flam&apos;s internal Chrome extension and a dashboard at flam-rekod.vercel.app for filing bug
+            reports. It is not on the Chrome Web Store: it is downloaded from the dashboard and loaded unpacked. It records a
             browser tab (or a window or screen you choose), or takes a screenshot, together with what the page logged to its console and the network
             requests it made. This page says what that involves, plainly.
           </p>
@@ -43,7 +46,7 @@ export default function Privacy() {
         <Section title="What stays in your browser">
           <p>
             To include the minutes <em>before</em> you press record, the extension runs on every page you open and
-            keeps a rolling buffer of that page&apos;s activity <strong>in memory, on your computer</strong>: the last five
+            keeps a rolling buffer of that page&apos;s activity <strong>in memory, on your computer</strong>: the last seven
             minutes, then it is thrown away. Closing a tab discards its buffer. Nothing in it is written to disk or sent
             anywhere unless you start a capture.
           </p>
@@ -75,7 +78,7 @@ export default function Privacy() {
           </p>
           <ul>
             <li>
-              the video (up to 3 minutes) of that tab, or of the window or screen you picked, with the sound it played
+              the video (up to 5 minutes) of that tab, or of the window or screen you picked, with the sound it played
               and your microphone if you switched it on, or the screenshot, plus a still frame for the thumbnail;
             </li>
             <li>the console and network entries from the buffer and from the recording;</li>
@@ -83,9 +86,10 @@ export default function Privacy() {
             <li>the title and description you type, when you save.</li>
           </ul>
           <p>
-            Uploading starts when the capture stops, so it is ready by the time you finish writing. If you press
-            Discard, the upload is deleted. If you close the composer without saving, the unsaved upload is deleted
-            automatically within two days.
+            Uploading starts when the capture stops, so it is ready by the time you finish writing.{' '}
+            <strong>The files are in storage from that moment, whether or not you save.</strong> Pressing Discard removes
+            the rekod from the dashboard, but its uploaded files stay in storage. Closing the composer without saving
+            leaves the upload in storage too: nothing deletes unsaved uploads.
           </p>
         </Section>
 
@@ -110,21 +114,25 @@ export default function Privacy() {
             prove the upload is yours. It does not read any other site&apos;s cookies.
           </p>
           <p>
-            The extension stores one setting on your computer (chrome.storage): where you last dragged its on-page
-            control.
+            The extension stores two settings on your computer (chrome.storage): where you last dragged its on-page
+            control, and whether the microphone switch is on.
           </p>
         </Section>
 
         <Section title="Where it is stored, and who can see it">
           <ul>
             <li>
-              Recordings, logs and screenshots are stored in a private storage bucket, and account and report records
-              in a database, both hosted by Supabase (Seoul region). The dashboard runs on Vercel.
+              Recordings, logs and screenshots are uploaded through Flam&apos;s resource service to a Google Cloud Storage
+              bucket (asia-south1, Mumbai). <strong>That bucket is public</strong>: anyone who has a file&apos;s address can
+              download it without signing in, and the bucket&apos;s list of files is public too, so the files of every
+              rekod can be found and read by anyone. Treat everything you record as visible outside Flam.
             </li>
+            <li>Account and report records are in a MongoDB Atlas database. The dashboard runs on Vercel.</li>
             <li>A rekod is visible to the members of the workspace it was recorded in.</li>
             <li>
               Pressing Share creates a link that lets <strong>anyone who has it</strong> view that one rekod, without signing
-              in. Stop sharing turns the link off.
+              in. A link cannot be turned off: it works until the rekod is deleted, and even then the files stay in the
+              public bucket.
             </li>
             <li>A comment shows its author&apos;s email address to everyone who can see the rekod, share links included.</li>
           </ul>
@@ -136,9 +144,10 @@ export default function Privacy() {
 
         <Section title="Keeping and deleting">
           <p>
-            A rekod is kept until you delete it. Deleting removes its video, screenshot and logs from storage and its
-            record from the database; it is not kept in a trash folder. To delete your account and everything in it,
-            email {CONTACT}.
+            Deleting a rekod removes its record from the database, so it is gone from the dashboard and its share links.{' '}
+            <strong>Its video, screenshot and logs are not deleted from storage</strong>: the storage service has no way
+            to delete files, so they stay in the public bucket, downloadable by anyone who has or finds their address.
+            The same is true when an account is deleted. To ask for an account to be deleted, email {CONTACT}.
           </p>
         </Section>
 
@@ -146,19 +155,6 @@ export default function Privacy() {
           <p>
             Rekod can be self-hosted. If your organisation runs its own dashboard, your recordings go to that server and
             are governed by that organisation, not by this policy.
-          </p>
-        </Section>
-
-        <Section title="Chrome Web Store User Data Policy">
-          <p>
-            The use of information received from Chrome extension APIs adheres to the{' '}
-            <a
-              className="text-ink underline underline-offset-4 hover:text-primary"
-              href="https://developer.chrome.com/docs/webstore/program-policies/user-data-faq"
-            >
-              Chrome Web Store User Data Policy
-            </a>
-            , including the Limited Use requirements. Data is used only to provide Rekod&apos;s bug-reporting features.
           </p>
         </Section>
 

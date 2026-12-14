@@ -1,6 +1,6 @@
-# rekod for Chrome
+# Flam Rekod for Chrome
 
-rekod keeps the last five minutes of a tab's console and network traffic in
+Flam Rekod keeps the last seven minutes of a tab's console and network traffic in
 memory, all the time. When something breaks, you press record (or take a
 screenshot) and the bug's history is already attached: the requests that
 failed, the error that followed, and the page it happened on. The capture goes
@@ -11,28 +11,29 @@ Nothing is uploaded until you press Send.
 
 ## Install
 
-Add it from the [Chrome Web Store](https://chromewebstore.google.com/detail/mldnjcigeamapdffjohhgiajjbikjcjc), then click the
-puzzle-piece icon in the toolbar and pin rekod, so its button is always one
-click away. Chrome keeps it up to date.
+It is not on the Chrome Web Store. Download it from the site:
+
+1. On https://flam-rekod.vercel.app, click **Download extension** and unzip
+   it. Keep the folder: Chrome loads the extension from there.
+2. Open `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and pick the unzipped folder.
+4. Click the puzzle-piece icon in the toolbar and pin Flam Rekod.
+
+An unpacked extension never updates itself. When a new version is out,
+download the zip again, replace the folder, and click reload on the extension
+in `chrome://extensions`.
 
 ## Install from source
 
 If you have the repository, load `apps/extension/` directly. There is no build
-step: the source is what ships.
+step: the source is what ships. Point **Load unpacked** at `apps/extension/`,
+never at the repository root: Chrome reads everything inside the folder you
+give it, and the root holds `node_modules` (over a gigabyte) and `.env` files
+with secrets in them.
 
-Point **Load unpacked** at `apps/extension/`, never at the repository root.
-Chrome reads and packages everything inside the folder you give it, and the
-root holds `node_modules` (over a gigabyte) and `.env` files with secrets in
-them.
-
-To package a release for the Chrome Web Store, bump `version` in
-`manifest.json`, then run this from the repository root:
-
-```
-pnpm ext:store
-```
-
-It writes `rekod-<version>-chrome-web-store.zip` to the Desktop.
+The site's zip is built from this folder by `pnpm ext:zip`, which runs at the
+start of every `pnpm dev` and `pnpm build`. Bump `version` in `manifest.json`
+with every change.
 
 ## Signing in
 
@@ -45,8 +46,8 @@ The extension has no sign-in of its own. It uses your dashboard session:
 It looks for a session on these dashboards, in this order, and uploads to
 whichever one it finds first:
 
-- `https://rekody.vercel.app`
-- `http://localhost:3100` (the dev server)
+- `https://flam-rekod.vercel.app`
+- `http://localhost:8080` (the dev server)
 
 Signing out of the dashboard signs the extension out too.
 
@@ -54,7 +55,7 @@ Signing out of the dashboard signs the extension out too.
 
 **Record a video.** Press `Alt+Shift+J` (`⌥⇧J` on a Mac), or click the rekod
 button and choose **Record this tab**. A small pill appears on the page while
-it records. Recordings stop at 3 minutes. Press the shortcut again, or stop
+it records. Recordings stop at 5 minutes. Press the shortcut again, or stop
 from the pill, to finish. You can change the shortcut at
 `chrome://extensions/shortcuts`.
 

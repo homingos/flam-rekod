@@ -1,8 +1,8 @@
-// Packs apps/extension/ into the Chrome Web Store upload: manifest.json at the
-// zip's root (the store refuses a nested folder), no README, written to the
-// Desktop by default.
+// Packs apps/extension/ into the zip the site serves at /flam-rekod-extension.zip:
+// manifest.json at the zip's root, no README. `pnpm ext:zip` writes it into
+// apps/web/public/; it runs at the start of every dev and build.
 //
-// Run: pnpm ext:store [path]   (from the repo root; no dependencies, no `zip` binary)
+// Run: node scripts/ext-zip.mjs [path]   (no dependencies, no `zip` binary)
 //
 // Entries are sorted and stamped with a fixed date, so the same source always
 // makes the same bytes.
@@ -94,6 +94,6 @@ end.writeUInt32LE(offset, 16);
 
 const zip = Buffer.concat([...locals, dir, end]);
 const arg = process.argv[2];
-const dest = arg && !arg.startsWith('-') ? arg : join(homedir(), 'Desktop', `rekod-${manifest.version}-chrome-web-store.zip`);
+const dest = arg && !arg.startsWith('-') ? arg : join(homedir(), 'Desktop', `flam-rekod-${manifest.version}.zip`);
 writeFileSync(dest, zip);
-console.log(`Rekod ${manifest.version} for the Chrome Web Store: ${files.length} files, ${(zip.length / 1024).toFixed(0)} KB\n  wrote ${dest}`);
+console.log(`${manifest.name} ${manifest.version}: ${files.length} files, ${(zip.length / 1024).toFixed(0)} KB\n  wrote ${dest}`);

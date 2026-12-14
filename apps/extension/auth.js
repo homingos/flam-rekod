@@ -13,7 +13,7 @@
 // extension keeps working while you develop without editing this line twice a
 // day. Both need a matching entry in host_permissions or chrome.cookies returns
 // nothing for that origin.
-const DASH_ORIGINS = ['https://rekody.vercel.app', 'http://localhost:3100'];
+const DASH_ORIGINS = ['https://flam-rekod.vercel.app', 'http://localhost:8080'];
 const DASH = DASH_ORIGINS[0];   // where the Login button sends you
 
 // `rekod.session_token` (cookiePrefix in apps/web/src/lib/server/auth.ts).

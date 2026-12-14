@@ -6,3 +6,6 @@ node_modules/
 .env.local
 
 .DS_Store
+
+# built by `pnpm -C apps/web ext:zip` on every dev and build
+apps/web/public/flam-rekod-extension.zip

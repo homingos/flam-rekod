@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3100",
-    "build": "next build",
+    "dev": "pnpm ext:zip && next dev -p 8080",
+    "build": "pnpm ext:zip && next build",
     "start": "next start",
     "lint": "eslint",
     "test": "pnpm test:postgres && pnpm test:mongo",
@@ -15,7 +15,7 @@
     "db:migrate": "drizzle-kit migrate",
     "set-plan": "node --env-file=.env.local --conditions=react-server --experimental-strip-types --no-warnings scripts/set-plan.ts",
     "backfill-sizes": "node --env-file=.env.local --conditions=react-server --experimental-strip-types --no-warnings scripts/backfill-sizes.ts",
-    "ext:store": "node scripts/ext-zip.mjs"
+    "ext:zip": "node scripts/ext-zip.mjs public/flam-rekod-extension.zip"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
@@ -28,7 +28,7 @@
     "lucide-react": "^1.35.0",
     "mongodb": "^7.7.0",
     "motion": "^14.0.0",
-    "next": "16.4.3",
+    "next": "16.5.0",
     "next-themes": "^0.4.6",
     "postgres": "^3.4.9",
     "react": "19.2.8",
@@ -47,7 +47,7 @@
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "16.5.0",
     "mongodb-memory-server": "^11.3.0",
     "shadcn": "^4.19.0",
     "tailwindcss": "^4",
