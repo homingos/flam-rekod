@@ -6,7 +6,6 @@ timeline — and is the whole backend. Any Postgres (Drizzle), any S3-compatible
 bucket, Better Auth. No Supabase-specific code: Supabase is just one place to
 host the Postgres and the bucket.
 
-[`ROADMAP.md`](ROADMAP.md) is the plan and its progress log says what has landed.
 [`PLAN.md`](PLAN.md) is the pre-rebuild history — its "skipped" reasons still
 hold for the extension and the viewer UI; its Supabase/RLS parts are gone.
 
@@ -241,9 +240,9 @@ stale: its expiry is the session's, so it is there or gone, and
 `fjSessionState()` answers `live` or `none`. `worker.js` still carries the
 Supabase-era `stale` renewal (`fjRenew`, a background tab); it is unreachable
 now and was left alone on purpose — the extension is next in line for its own
-rework (the connect flow and API keys in ROADMAP Phase 1). The bucket's origin
-needs a `host_permissions` entry too, or the PUT hits CORS: `*.supabase.co` is
-listed for our org's bucket.
+rework (a connect flow and API keys). The bucket's origin needs a
+`host_permissions` entry too, or the PUT hits CORS: `storage.googleapis.com` is
+listed for resource-svc's bucket.
 
 **Read cookies with `chrome.cookies.get()`, never `getAll()`.** Measured here on
 a live cookie at the dashboard's own origin, with `<all_urls>` granted:
@@ -396,8 +395,9 @@ pnpm build
 
 CI (`.github/workflows/ci.yml`) is one job, one check, on every push and PR:
 these four, then `pnpm audit --prod --audit-level=high`. `pnpm test` covers both
-adapters. Deliberately simple (8 Oct 2026): no security workflow, no Dependabot. Local Postgres + S3:
-`docker compose -f docker-compose.dev.yml up`, then `apps/web/.env.example`.
+adapters. Deliberately simple (8 Oct 2026): no security workflow, no Dependabot.
+There is no Docker setup (removed 14 Dec 2026): local dev points `.env.local` at
+a real database and resource-svc, as `apps/web/.env.example` shows.
 
 `test-tenancy.ts` needs neither: given `postgres` it runs the real repo, the real postgres-js
 client and the real migrations against PGlite (Postgres in WASM) behind
