@@ -43,8 +43,31 @@ pnpm dev                                        # http://localhost:8080
 
 ## Deploy
 
-Vercel project **`flam-rekod`**, root directory `apps/web`. Functions run in
-`bom1` (Mumbai, `apps/web/vercel.json`), next to the database and the bucket.
+Vercel project **`flam-rekod`** in the `flamapp` team, root directory `apps/web`,
+Node 24.x. Functions run in `bom1` (Mumbai, `apps/web/vercel.json`), next to the
+database and the bucket.
+
+**Merging to `main` deploys.** The `deploy` job in `.github/workflows/ci.yml`
+runs after `check` passes, builds with the repo's pnpm and Node 24, deploys to
+production and then requires `/api/health` to answer 200. Vercel's own Git
+deploys are off (`git.deploymentEnabled: false`), so nothing CI has not passed
+reaches production. It needs, under Settings → Secrets and variables → Actions:
+
+| Name | Kind | Value |
+|---|---|---|
+| `VERCEL_TOKEN` | secret | A Vercel token scoped to the `flamapp` team |
+| `VERCEL_ORG_ID` | variable | The `flamapp` team id (`team_…`) |
+| `VERCEL_PROJECT_ID` | variable | The `flam-rekod` project id (`prj_…`) |
+
+To deploy by hand, the same steps from the repo root:
+
+```sh
+vercel link --scope flamapp --project flam-rekod
+vercel pull --yes --environment=production
+vercel build --prod && vercel deploy --prebuilt --prod
+```
+
+Production environment variables, set in Vercel:
 
 | Variable | |
 |---|---|
