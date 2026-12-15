@@ -67,7 +67,7 @@ export default function Landing() {
     <div className={cn(serif.variable, 'min-h-dvh bg-background')}>
       <header className="border-b bg-panel">
         <div className={cn(WRAP, 'flex h-16 items-center gap-6')}>
-          <Brand href="/" />
+          <Brand />
           <nav aria-label="Page" className="ml-auto hidden items-center gap-6 font-medium text-muted-foreground narrow:flex">
             <a href="#install" className="flex h-[38px] items-center hover:text-ink">Install</a>
           </nav>
@@ -236,7 +236,7 @@ function Footer() {
           is read off the pixels. */}
       <Dither src="/dither/hills.jpg" focus={[0.5, 0.45]} className="h-40 narrow:h-56" />
       <div className={cn(WRAP, 'flex flex-col gap-6 py-10 narrow:flex-row narrow:items-center narrow:justify-between')}>
-        <Brand href="/" className="text-on-chrome" />
+        <Brand className="text-on-chrome" />
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-1 font-medium text-on-chrome">
           <a href={EXTENSION_URL} download className="flex h-8 items-center underline-offset-4 hover:underline">Download extension</a>
           <Link href="/rekod" className="flex h-8 items-center underline-offset-4 hover:underline">Open dashboard</Link>
