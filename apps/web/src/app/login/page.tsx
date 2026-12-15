@@ -25,7 +25,7 @@ export default async function LoginPage() {
       </section>
 
       <section className="flex flex-col bg-panel px-6 py-8 sm:px-10 lg:px-16">
-        <Brand href="/" />
+        <Brand />
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
           <Suspense>
             <SignIn google={googleEnabled()} />

@@ -50,7 +50,7 @@ export async function SharedReport({ token, withLogs }: { token: string; withLog
       <ReportView
         toolbar={
           <>
-            <Brand href="/" />
+            <Brand />
             <span className="label ml-auto border border-line-strong px-2.5 py-1.5 text-muted-foreground">
               Shared · read only
             </span>

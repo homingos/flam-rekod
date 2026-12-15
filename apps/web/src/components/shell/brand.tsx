@@ -3,22 +3,19 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
 /** §3 wordmark: the pixel star (public/rekod-mark.svg, made by scripts/mark.mjs), then "flam rekod", sans 700,
- *  lowercase. Inside the app it goes to the grid (/rekod); the landing page,
- *  the login page and share links point it at the landing page (/).
+ *  lowercase. It always goes to the landing page (/); the Rekods tab is the way to the grid.
  *  `className` recolours the word. */
 export function Brand({
-  href = '/rekod',
   small = false,
   className,
 }: {
-  href?: string;
   small?: boolean;
   className?: string;
 }) {
   return (
     <Link
-      href={href}
-      aria-label={href === '/' ? 'flam rekod home' : 'flam rekod, all rekods'}
+      href="/"
+      aria-label="flam rekod home"
       className={cn('flex w-fit shrink-0 items-center', small ? 'gap-1.5' : 'gap-2')}
     >
       <Image src="/rekod-mark.svg" alt="" width={22} height={22} unoptimized className={small ? 'size-[18px]' : 'size-[22px]'} />

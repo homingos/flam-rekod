@@ -28,7 +28,7 @@ export default function Privacy() {
     <div className="min-h-dvh bg-bg">
       <header className="border-b bg-panel">
         <div className="mx-auto flex h-16 max-w-3xl items-center px-4 narrow:px-7">
-          <Brand href="/" />
+          <Brand />
         </div>
       </header>
       <main className="mx-auto max-w-3xl space-y-10 px-4 py-10 text-[15px] leading-relaxed text-muted-foreground narrow:px-7 [&_li]:ml-5 [&_li]:list-disc [&_strong]:font-medium [&_strong]:text-ink">
