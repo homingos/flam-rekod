@@ -7,6 +7,7 @@ import { requireActor } from '@/lib/server/session';
 import * as reports from '@/lib/server/reports';
 import { reportPage, type PageQuery } from '@/app/(dash)/rekod/rows';
 import { createWorkspace as create } from '@/lib/server/workspaces';
+import { createPlaneIssue } from '@/lib/server/plane';
 
 // Server actions are public POST endpoints: each re-derives the actor from the
 // session and validates its input. The workspace never comes from the caller.
@@ -59,6 +60,12 @@ export async function shareToken(id: string) {
   const t = await reports.shareTokenFor(a.workspaceId, id);
   if (!t) throw new Error('Rekod not found');
   return t;
+}
+
+/** A refusal is returned as data: Next hides a thrown action's message in production. */
+export async function planeIssue(id: string) {
+  const a = await requireActor();
+  return createPlaneIssue(a.workspaceId, z.string().parse(id));
 }
 
 /** Better Auth checks membership, and workspaceOf() re-checks per request.

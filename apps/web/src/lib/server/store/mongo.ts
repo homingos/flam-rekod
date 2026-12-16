@@ -191,6 +191,7 @@ export const mongoStore: Store = {
       ...baseOf(d),
       assets: assetsOf(d),
       shareToken: isStr(d.shareToken) ? d.shareToken : null,
+      planeUrl: isStr(d.planeUrl) ? d.planeUrl : null,
       creator: u && isStr(u.email) ? { name: u.name ?? null, email: u.email, image: u.image ?? null } : null,
     };
   },
@@ -413,6 +414,13 @@ export const mongoStore: Store = {
     await ready();
     if (!isStr(ws) || !isStr(id) || (token !== null && !isStr(token))) return false;
     const res = await R().updateOne({ _id: id, workspaceId: ws }, { $set: { shareToken: token } });
+    return res.matchedCount > 0;
+  },
+
+  async setPlaneUrl(ws, id, url) {
+    await ready();
+    if (!isStr(ws) || !isStr(id) || !isStr(url)) return false;
+    const res = await R().updateOne({ _id: id, workspaceId: ws }, { $set: { planeUrl: url } });
     return res.matchedCount > 0;
   },
 

@@ -2,9 +2,10 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { ShareButton } from '@/components/report/share-button';
 import { ReportMenu } from '@/components/report/menu';
+import { PlaneButton } from '@/components/report/plane-button';
 
 /** Page, project, clock and machine live in the Info tab, not here. */
-export function ReportHeader({ id, shareToken }: { id: string; shareToken: string | null }) {
+export function ReportHeader({ id, shareToken, planeUrl }: { id: string; shareToken: string | null; planeUrl: string | null }) {
   return (
     <>
       <Link
@@ -15,6 +16,7 @@ export function ReportHeader({ id, shareToken }: { id: string; shareToken: strin
       </Link>
       <div className="ml-auto flex items-center gap-2">
         <ReportMenu id={id} />
+        <PlaneButton id={id} planeUrl={planeUrl} />
         <ShareButton id={id} shareToken={shareToken} />
       </div>
     </>

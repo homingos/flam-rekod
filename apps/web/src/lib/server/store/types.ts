@@ -47,6 +47,7 @@ export type BaseRow = {
 
 export type OwnerRow = BaseRow & {
   shareToken: string | null;
+  planeUrl: string | null;
   creator: { name: string | null; email: string; image: string | null } | null;
   assets: Asset[];
 };
@@ -141,6 +142,7 @@ export interface Store {
   /** Soft delete, and only the author's own. */
   deleteComment(ws: string, userId: string, commentId: string): Promise<boolean>;
   setShareToken(ws: string, id: string, token: string | null): Promise<boolean>;
+  setPlaneUrl(ws: string, id: string, url: string): Promise<boolean>;
   /** For adapters that keep a per-user ready-video counter: repair drift from a
    *  crash between two writes. Run by the cleanup job. Returns users repaired. */
   recountVideos?(): Promise<number>;

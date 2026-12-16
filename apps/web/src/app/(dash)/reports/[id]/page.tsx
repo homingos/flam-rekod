@@ -46,7 +46,7 @@ export default async function ReportPage(props: PageProps<'/reports/[id]'>) {
   return (
     <ReportMarkdownProvider init={{ title: report.title, description: report.description, shareToken: report.shareToken }} fixed={fixed}>
     <ReportView
-      toolbar={<ReportHeader id={report.id} shareToken={report.shareToken} />}
+      toolbar={<ReportHeader id={report.id} shareToken={report.shareToken} planeUrl={report.planeUrl} />}
       entries={entries}
       t0={report.t0}
       env={env}
