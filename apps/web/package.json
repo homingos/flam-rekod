@@ -19,6 +19,12 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
+    "@tiptap/extension-list": "3.35.2",
+    "@tiptap/extensions": "3.35.2",
+    "@tiptap/markdown": "3.35.2",
+    "@tiptap/pm": "3.35.2",
+    "@tiptap/react": "3.35.2",
+    "@tiptap/starter-kit": "3.35.2",
     "aws4fetch": "^1.0.20",
     "better-auth": "^1.7.14",
     "class-variance-authority": "^0.7.1",

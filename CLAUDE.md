@@ -188,6 +188,16 @@ UUIDv7 minted at create, so id order is creation order; a timestamp cursor
 would drop Postgres's microseconds in a JS Date and skip rows. Page one renders
 on the server; the rest come through `moreReports()` as the sentinel nears.
 
+**The description and comments are Markdown, edited as rich text** (16 Dec
+2026). `components/report/rich-text.tsx` is Tiptap v3 (the editor Plane is built
+on) with `@tiptap/markdown`: `##`, `- `, `[] `, `> `, ``` and ⌘B/I/U/K as you type,
+a toolbar for the rest, and the same text columns as before, so no migration,
+search and Copy as Markdown still work, and old plain-text rows load as is. The
+share page and comment bodies render it read-only through the same component.
+Raw HTML in the Markdown stays text and Link drops `javascript:` hrefs: both are
+what keep a public share link safe, so check them if the extensions change.
+Images, mentions, tables and a slash menu are not there yet.
+
 **Comments are rows, and `by` is the author's email** — which means every share
 link with a comment carries it; a decision, not an oversight. Soft-deleted, and
 only by their author.
@@ -205,7 +215,7 @@ extension lives in `apps/extension/` and not at the repo root — the root holds
 dependency tree inside `apps/extension/`. Load unpacked from `apps/extension/`,
 never from the root.
 
-**This copy is Flam's internal build, "Flam Rekod", and is not on the Chrome
+**This copy is Flam's internal build, named "Rekod" (no "Flam", 18 Dec 2026), and is not on the Chrome
 Web Store** (14 Dec 2026; the public Rekod lives in its own repo). It is
 downloaded from the site and loaded unpacked: `EXTENSION_URL` in
 `components/install-steps.tsx` is `/flam-rekod-extension.zip`, which `pnpm

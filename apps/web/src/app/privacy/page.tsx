@@ -7,8 +7,8 @@ import { Brand } from '@/components/shell/brand';
  *  resource-svc (lib/storage/resource.ts): a public bucket with no delete, and
  *  there is no cleanup job; the storage and deleting sections say so. */
 export const metadata: Metadata = {
-  title: 'Privacy policy · Flam Rekod',
-  description: 'What the Flam Rekod extension and dashboard collect, when it leaves your browser, where it is stored and who can see it.',
+  title: 'Privacy policy · Rekod',
+  description: 'What the Rekod extension and dashboard collect, when it leaves your browser, where it is stored and who can see it.',
 };
 
 const UPDATED = '14 December 2026';
@@ -36,7 +36,7 @@ export default function Privacy() {
           <h1 className="text-2xl text-ink">Privacy policy</h1>
           <p className="mono text-xs">Last updated {UPDATED}</p>
           <p>
-            Flam Rekod is Flam&apos;s internal Chrome extension and a dashboard at flam-rekod.vercel.app for filing bug
+            Rekod is Flam&apos;s internal Chrome extension and a dashboard at flam-rekod.vercel.app for filing bug
             reports. It is not on the Chrome Web Store: it is downloaded from the dashboard and loaded unpacked. It records a
             browser tab (or a window or screen you choose), or takes a screenshot, together with what the page logged to its console and the network
             requests it made. This page says what that involves, plainly.

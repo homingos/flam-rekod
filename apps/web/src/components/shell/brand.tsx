@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
-/** §3 wordmark: the pixel star (public/rekod-mark.svg, made by scripts/mark.mjs), then "flam rekod", sans 700,
+/** §3 wordmark: the pixel star (public/rekod-mark.svg, made by scripts/mark.mjs), then "rekod", sans 700,
  *  lowercase. It always goes to the landing page (/); the Rekods tab is the way to the grid.
  *  `className` recolours the word. */
 export function Brand({
@@ -15,11 +15,11 @@ export function Brand({
   return (
     <Link
       href="/"
-      aria-label="flam rekod home"
+      aria-label="rekod home"
       className={cn('flex w-fit shrink-0 items-center', small ? 'gap-1.5' : 'gap-2')}
     >
       <Image src="/rekod-mark.svg" alt="" width={22} height={22} unoptimized className={small ? 'size-[18px]' : 'size-[22px]'} />
-      <span className={cn('font-bold tracking-[-0.02em] text-ink', small ? 'text-lg' : 'text-[22px]', className)}>flam rekod</span>
+      <span className={cn('font-bold tracking-[-0.02em] text-ink', small ? 'text-lg' : 'text-[22px]', className)}>rekod</span>
     </Link>
   );
 }

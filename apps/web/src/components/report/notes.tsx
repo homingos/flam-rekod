@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { markdownOf, RichContent, RichText, RichToolbar, useRichEditor } from '@/components/report/rich-text';
 import { Loader2, SendHorizontal, Trash2 } from 'lucide-react';
 import { addComment, deleteComment, saveNotes } from '@/app/(dash)/actions';
 import { useReportMarkdown } from '@/components/report/markdown-context';
@@ -40,10 +41,8 @@ export function ReportNotes({
   // Saved on blur, and only if it differs from what was last saved — not the
   // first render's value, or changing a field and back would never save.
   const last = useRef({ title: title.trim(), description: (description ?? '').trim() });
-  const commit = async (
-    field: 'title' | 'description', e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>,
-  ) => {
-    const value = e.currentTarget.value.trim();
+  const commit = async (field: 'title' | 'description', raw: string) => {
+    const value = raw.trim();
     if (value === last.current[field]) return;
     setErr(null);
     setSaved(false);
@@ -67,7 +66,7 @@ export function ReportNotes({
           placeholder="Add a title"
           aria-label="Rekod title"
           rows={1}
-          onBlur={(e) => commit('title', e)}
+          onBlur={(e) => commit('title', e.currentTarget.value)}
           // A title is one line; Enter saves instead of breaking it.
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
@@ -79,22 +78,34 @@ export function ReportNotes({
         />
         {host ? <span className="mono mt-1 block text-xs font-normal tracking-normal text-muted-foreground">{host}</span> : null}
       </h1>
-      <textarea
-        key={`d-${id}`}
-        defaultValue={description ?? ''}
-        placeholder="Add a description…"
-        aria-label="Rekod description"
-        // field-sizing is Chrome-only; rows=2 is the fallback.
-        rows={2}
-        onBlur={(e) => commit('description', e)}
-        className={`${FIELD} mt-2 resize-none field-sizing-content text-[15px] leading-relaxed text-muted-foreground`}
-      />
+      <Description key={`d-${id}`} markdown={description ?? ''} onSave={(md) => commit('description', md)} />
       <p role="status" className="mono h-4 text-[11px] text-muted-foreground">{saved ? 'Saved' : ''}</p>
       {err ? (
         <p role="alert" className="px-0.5 text-xs text-error">
           Not saved: {err}. Try again.
         </p>
       ) : null}
+    </div>
+  );
+}
+
+/** Rich text, saved as Markdown when focus leaves the editor and its toolbar
+ *  together; the toolbar shows only while editing, as in Plane. */
+function Description({ markdown, onSave }: { markdown: string; onSave: (md: string) => void }) {
+  const editor = useRichEditor({ markdown, placeholder: 'Add a description… type ## for a heading, - for a list, [] for a checklist', label: 'Rekod description' });
+  const [editing, setEditing] = useState(false);
+  return (
+    <div
+      onFocus={() => setEditing(true)}
+      onBlur={(e) => {
+        if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+        setEditing(false);
+        if (editor) onSave(markdownOf(editor));
+      }}
+      className={`-mx-2 mt-2 border transition-colors duration-150 ${editing ? 'border-line-strong bg-panel' : 'border-transparent hover:bg-panel'}`}
+    >
+      <RichContent editor={editor} className="px-2 py-1 text-[15px] leading-relaxed text-muted-foreground [&_.rich]:min-h-12" />
+      {editing && editor ? <RichToolbar editor={editor} className="border-t border-line px-1 py-1" /> : null}
     </div>
   );
 }
@@ -111,13 +122,21 @@ export function Comments({
   // Local state, not router.refresh(): a refresh re-signs the video URL and
   // restarts the player mid-watch.
   const [list, setList] = useState(comments);
-  const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const editor = useRichEditor({ markdown: '', placeholder: 'Write a comment', label: 'Write a comment', onModEnter: () => post() });
+  // Re-rendered on each keystroke so Send knows when there is something to send.
+  const [empty, setEmpty] = useState(true);
+  useEffect(() => {
+    if (!editor) return;
+    const on = () => setEmpty(editor.isEmpty);
+    editor.on('update', on);
+    return () => { editor.off('update', on); };
+  }, [editor]);
 
-  async function post(e: React.SyntheticEvent) {
-    e.preventDefault();
-    const text = body.trim();
+  async function post(e?: React.SyntheticEvent) {
+    e?.preventDefault();
+    const text = editor ? markdownOf(editor) : '';
     if (!text || busy) return;
     setBusy(true);
     setErr(null);
@@ -125,7 +144,7 @@ export function Comments({
       const c = await addComment(id, text);
       setList((l) => [...l, c]);
       // Cleared only once stored, so a failure keeps the text.
-      setBody('');
+      editor?.commands.clearContent(true);
     } catch (e) {
       setErr(failed(e));
     } finally {
@@ -168,8 +187,8 @@ export function Comments({
                 <span className="truncate font-medium">{c.by ?? 'unknown'}</span>
                 <span className="mono shrink-0 text-xs text-muted-foreground">{ago(c.at)}</span>
               </p>
-              {/* Plain text, never markdown or HTML. */}
-              <p className="mt-1 whitespace-pre-wrap break-words text-sm">{c.body}</p>
+              {/* Markdown, read-only; raw HTML in it stays text. */}
+              <RichText markdown={c.body} className="mt-1 break-words text-sm" />
             </div>
             {readOnly ? null : (
               <Button
@@ -195,20 +214,15 @@ export function Comments({
           onSubmit={post}
           className="border border-line-strong bg-panel p-3 transition-colors duration-150 focus-within:border-ink"
         >
-          <textarea
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) post(e); }}
-            placeholder="Write a comment"
-            aria-label="Write a comment"
-            rows={2}
-            className="w-full resize-none bg-transparent px-1 text-[15px] outline-none placeholder:text-muted-foreground"
-          />
-          <div className="flex items-center justify-end gap-3">
-            <span className="mono hidden text-[11px] text-muted-foreground sm:inline">⌘↵ to send</span>
-            <Button type="submit" size="sm" variant="outline" disabled={busy || !body.trim()}>
+          <RichContent editor={editor} className="px-1 text-[15px] [&_.rich]:min-h-12" />
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-2">
+            {editor ? <RichToolbar editor={editor} /> : <span />}
+            <span className="flex items-center gap-3">
+              <span className="mono hidden text-[11px] text-muted-foreground sm:inline">⌘↵ to send</span>
+              <Button type="submit" size="sm" variant="outline" disabled={busy || empty}>
               {busy ? <Loader2 className="animate-spin" /> : <SendHorizontal />} Comment
-            </Button>
+              </Button>
+            </span>
           </div>
         </form>
       )}
