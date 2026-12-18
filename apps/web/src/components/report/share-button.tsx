@@ -67,7 +67,7 @@ export function ShareButton({ id, shareToken }: Props) {
     <div className="flex items-center">
       <Button size="lg" onClick={() => copy()} disabled={busy}>
         {busy ? <Loader2 className="animate-spin" /> : copied ? <Check /> : <Link2 />}
-        {copied ? 'Copied' : 'Copy link'}
+        <Swap on={copied} off="Copy link" onLabel="Copied" />
       </Button>
 
       <Popover>
@@ -117,7 +117,7 @@ export function ShareButton({ id, shareToken }: Props) {
               onFocus={(e) => e.currentTarget.select()}
             />
             <Button variant="outline" size="lg" onClick={() => copy()} disabled={busy}>
-              {copied ? <Check /> : <Link2 />} {copied ? 'Copied' : 'Copy'}
+              {copied ? <Check /> : <Link2 />} <Swap on={copied} off="Copy" onLabel="Copied" />
             </Button>
           </div>
 
@@ -129,6 +129,16 @@ export function ShareButton({ id, shareToken }: Props) {
         </PopoverContent>
       </Popover>
     </div>
+  );
+}
+
+/** Both labels share one grid cell, so the button is always as wide as the longer one. */
+function Swap({ on, off, onLabel }: { on: boolean; off: string; onLabel: string }) {
+  return (
+    <span className="grid">
+      <span className={cn('col-start-1 row-start-1', on && 'invisible')}>{off}</span>
+      <span className={cn('col-start-1 row-start-1', !on && 'invisible')}>{onLabel}</span>
+    </span>
   );
 }
 

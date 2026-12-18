@@ -1,7 +1,8 @@
 name: CI
 
-# One job, one check. Runs on every push and PR. Make "CI / check" the
-# required check on main so a red PR cannot merge.
+# `check` runs on every push and PR. Make "CI / check" the required check on
+# main so a red PR cannot merge. `deploy` ships main to production on Vercel,
+# only after `check` passed on the same commit.
 on:
   push:
   pull_request:
@@ -40,3 +41,72 @@ jobs:
       - run: pnpm build
       # High or critical advisories in what ships fail the build.
       - run: pnpm audit --prod --audit-level=high
+
+  # Production deploy of main. It builds here, with the same pnpm and Node as
+  # `check`, and uploads the output: Vercel never builds with its own toolchain.
+  # Needs, under Settings → Secrets and variables → Actions:
+  #   secret   VERCEL_TOKEN       a token for the flamapp team
+  #   variable VERCEL_ORG_ID      the flamapp team id (team_…)
+  #   variable VERCEL_PROJECT_ID  project flam-rekod (prj_…)
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://flam-rekod.vercel.app
+    # One deploy at a time, never cancelled halfway; a newer push replaces a
+    # waiting one, so the last commit on main is what ends up live.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_TELEMETRY_DISABLED: 1
+    steps:
+      - name: Require the Vercel secret and variables
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          missing=""
+          [ -n "$VERCEL_TOKEN" ] || missing="$missing secret VERCEL_TOKEN,"
+          [ -n "$VERCEL_ORG_ID" ] || missing="$missing variable VERCEL_ORG_ID,"
+          [ -n "$VERCEL_PROJECT_ID" ] || missing="$missing variable VERCEL_PROJECT_ID,"
+          if [ -n "$missing" ]; then
+            echo "::error::Not deployed. Missing${missing%,} (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: npm install --global vercel@59.23.2
+      # Project settings (root apps/web, Node 24.x) and production env.
+      - run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      # Runs `pnpm build` in apps/web, which rebuilds the extension zip.
+      - run: vercel build --prod --token="$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      - run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      # The extension only talks to https://flam-rekod.vercel.app, so check that
+      # name, not the deployment's own URL. /api/health makes one database round
+      # trip: a missing env var or an unreachable database fails here.
+      - name: Smoke test https://flam-rekod.vercel.app/api/health
+        run: |
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o body.json -w '%{http_code}' https://flam-rekod.vercel.app/api/health || true)
+            if [ "$code" = 200 ]; then cat body.json; echo; exit 0; fi
+            echo "attempt $i: HTTP $code"; sleep 10
+          done
+          echo "::error::Deployed, but https://flam-rekod.vercel.app/api/health is not 200 (last: HTTP $code). Read the cause with: vercel logs flam-rekod.vercel.app --scope flamapp"
+          exit 1

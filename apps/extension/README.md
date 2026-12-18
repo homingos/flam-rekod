@@ -1,6 +1,6 @@
-# Flam Rekod for Chrome
+# Rekod for Chrome
 
-Flam Rekod keeps the last seven minutes of a tab's console and network traffic in
+Rekod keeps the last seven minutes of a tab's console and network traffic in
 memory, all the time. When something breaks, you press record (or take a
 screenshot) and the bug's history is already attached: the requests that
 failed, the error that followed, and the page it happened on. The capture goes
@@ -17,7 +17,7 @@ It is not on the Chrome Web Store. Download it from the site:
    it. Keep the folder: Chrome loads the extension from there.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and pick the unzipped folder.
-4. Click the puzzle-piece icon in the toolbar and pin Flam Rekod.
+4. Click the puzzle-piece icon in the toolbar and pin Rekod.
 
 An unpacked extension never updates itself. When a new version is out,
 download the zip again, replace the folder, and click reload on the extension

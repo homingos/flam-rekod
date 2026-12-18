@@ -5,6 +5,7 @@ import { sharedReport } from '@/lib/server/reports';
 import { ReportView } from '@/components/report/view';
 import { Brand } from '@/components/shell/brand';
 import { Comments } from '@/components/report/notes';
+import { RichText } from '@/components/report/rich-text';
 import { timeline, type Entry, type Env, type NetEntry } from '@/lib/types';
 import { urlParts } from '@/lib/format';
 import { serverEnv } from '@/lib/env';
@@ -70,9 +71,7 @@ export async function SharedReport({ token, withLogs }: { token: string; withLog
               {host ? <span className="mono mt-1 block text-xs font-normal tracking-normal text-muted-foreground">{host}</span> : null}
             </h1>
             {report.description ? (
-              <p className="max-w-prose whitespace-pre-wrap text-[15px] leading-relaxed text-muted-foreground">
-                {report.description}
-              </p>
+              <RichText markdown={report.description} className="max-w-prose text-[15px] leading-relaxed text-muted-foreground" />
             ) : null}
           </div>
         }

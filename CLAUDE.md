@@ -203,6 +203,16 @@ Cloudflare Access, so the POST also carries a service token
 without the token Access 302s to its login page, which `fetch` would follow
 to an HTML 200.
 
+**The description and comments are Markdown, edited as rich text** (16 Dec
+2026). `components/report/rich-text.tsx` is Tiptap v3 (the editor Plane is built
+on) with `@tiptap/markdown`: `##`, `- `, `[] `, `> `, ``` and ⌘B/I/U/K as you type,
+a toolbar for the rest, and the same text columns as before, so no migration,
+search and Copy as Markdown still work, and old plain-text rows load as is. The
+share page and comment bodies render it read-only through the same component.
+Raw HTML in the Markdown stays text and Link drops `javascript:` hrefs: both are
+what keep a public share link safe, so check them if the extensions change.
+Images, mentions, tables and a slash menu are not there yet.
+
 **Comments are rows, and `by` is the author's email** — which means every share
 link with a comment carries it; a decision, not an oversight. Soft-deleted, and
 only by their author.
@@ -220,7 +230,7 @@ extension lives in `apps/extension/` and not at the repo root — the root holds
 dependency tree inside `apps/extension/`. Load unpacked from `apps/extension/`,
 never from the root.
 
-**This copy is Flam's internal build, "Flam Rekod", and is not on the Chrome
+**This copy is Flam's internal build, named "Rekod" (no "Flam", 18 Dec 2026), and is not on the Chrome
 Web Store** (14 Dec 2026; the public Rekod lives in its own repo). It is
 downloaded from the site and loaded unpacked: `EXTENSION_URL` in
 `components/install-steps.tsx` is `/flam-rekod-extension.zip`, which `pnpm
@@ -408,9 +418,16 @@ pnpm lint
 pnpm build
 ```
 
-CI (`.github/workflows/ci.yml`) is one job, one check, on every push and PR:
+CI (`.github/workflows/ci.yml`) is one check, `check`, on every push and PR:
 these four, then `pnpm audit --prod --audit-level=high`. `pnpm test` covers both
 adapters. Deliberately simple (8 Oct 2026): no security workflow, no Dependabot.
+**CD is the same workflow's `deploy` job (14 Dec 2026):** on a push to `main`,
+after `check` passes, it runs `vercel pull` / `vercel build` / `vercel deploy
+--prebuilt --prod` with the pinned pnpm and Node 24, then requires
+`https://flam-rekod.vercel.app/api/health` to answer 200. It is the only way
+production deploys: `apps/web/vercel.json` sets `git.deploymentEnabled: false`,
+so connecting Vercel's Git integration cannot ship a commit CI has not passed.
+No preview deploys: Google sign-in only redirects to the production origin.
 There is no Docker setup (removed 14 Dec 2026): local dev points `.env.local` at
 a real database and resource-svc, as `apps/web/.env.example` shows.
 

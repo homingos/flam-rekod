@@ -12,6 +12,6 @@ export const INSTALL_STEPS: React.ReactNode[] = [
   <>Download the extension and unzip it. Keep the folder: Chrome loads it from there.</>,
   <>Open <Code>chrome://extensions</Code> and turn on <strong className="font-medium text-ink">Developer mode</strong>, top right.</>,
   <>Click <strong className="font-medium text-ink">Load unpacked</strong> and pick the unzipped folder.</>,
-  <>Pin Flam Rekod, then sign in on the dashboard. The extension uses that session.</>,
+  <>Pin Rekod, then sign in on the dashboard. The extension uses that session.</>,
   <>On any page, press <Code>⌥⇧J</Code> to record.</>,
 ];
