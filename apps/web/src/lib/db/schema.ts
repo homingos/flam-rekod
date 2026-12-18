@@ -128,6 +128,8 @@ export const reports = rekod.table('reports', {
   // Plain, not hashed: the owner copies the same link whenever they like.
   // 32 random bytes, so it is unguessable; unique so lookup is one index probe.
   shareToken: text('share_token').unique().$defaultFn(shareToken),
+  // The Plane work item filed from this rekod (lib/server/plane.ts), if any.
+  planeUrl: text('plane_url'),
   ...stamps,
 }, (t) => [
   index('reports_workspace_created_idx').on(t.workspaceId, t.createdAt.desc()),

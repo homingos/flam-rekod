@@ -40,6 +40,16 @@ const schema = z.object({
   /** Required when STORAGE_DRIVER is resource, e.g. https://fi.development.flamapis.com/resource-svc */
   RESOURCE_SVC_URL: unsetIfEmpty(z.url()),
 
+  /** Plane (plane.so): all four set turns on the "Plane issue" button on a rekod.
+   *  URL is the Plane origin, e.g. https://plane.flamapp.net; the key is a PAT. */
+  PLANE_URL: unsetIfEmpty(z.url()),
+  PLANE_API_KEY: unsetIfEmpty(z.string()),
+  PLANE_WORKSPACE_SLUG: unsetIfEmpty(z.string()),
+  PLANE_PROJECT_ID: unsetIfEmpty(z.string().uuid()),
+  /** Cloudflare Access service token, when Plane sits behind Access (plane.flamapp.net does). */
+  PLANE_CF_ACCESS_CLIENT_ID: unsetIfEmpty(z.string()),
+  PLANE_CF_ACCESS_CLIENT_SECRET: unsetIfEmpty(z.string()),
+
   /** e.g. 0.3.0. Older extensions (or ones sending no version) get a 426
    *  "please update" from /api/v1. Unset: every version is accepted. */
   MIN_EXTENSION_VERSION: unsetIfEmpty(z.string().regex(/^\d+(\.\d+)*$/)),

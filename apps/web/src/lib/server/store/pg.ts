@@ -81,7 +81,7 @@ export const pgStore: Store = {
   async getReport(ws, id) {
     // The creator, owner side only: sharedReport() never names anyone.
     const [row] = await db()
-      .select({ ...reportCols, shareToken: R.shareToken, byName: U.name, byEmail: U.email, byImage: U.image })
+      .select({ ...reportCols, shareToken: R.shareToken, planeUrl: R.planeUrl, byName: U.name, byEmail: U.email, byImage: U.image })
       .from(R)
       .leftJoin(U, eq(U.id, R.createdBy))
       .where(and(eq(R.workspaceId, ws), eq(R.id, id))).limit(1);
@@ -211,6 +211,12 @@ export const pgStore: Store = {
 
   async setShareToken(ws, id, token) {
     const res = await db().update(R).set({ shareToken: token })
+      .where(and(eq(R.workspaceId, ws), eq(R.id, id))).returning({ id: R.id });
+    return res.length > 0;
+  },
+
+  async setPlaneUrl(ws, id, url) {
+    const res = await db().update(R).set({ planeUrl: url })
       .where(and(eq(R.workspaceId, ws), eq(R.id, id))).returning({ id: R.id });
     return res.length > 0;
   },

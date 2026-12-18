@@ -185,6 +185,7 @@ assert.equal(await repo.updateReport('wb', id, { title: 'pwned' }), false, 'B ed
 assert.equal(await repo.addComment('wb', 'ub', id, 'hi'), null, 'B comments on A');
 assert.equal(await repo.shareTokenFor('wb', id), null, 'B shares A');
 assert.equal(await repo.revokeShare('wb', id), false, 'B revokes A');
+assert.equal(await repo.setPlaneUrl('wb', id, 'https://plane.test/pwned'), false, 'B sets the Plane link on A');
 assert.equal(await repo.deleteReports('wb', [id]), 0, 'B deletes A');
 assert.equal(objects.size, 3, "B's delete left A's files alone");
 
@@ -192,6 +193,9 @@ assert.equal(objects.size, 3, "B's delete left A's files alone");
 const mine = await repo.getReport('wa', id);
 assert.equal(mine?.title, '100% broken_login');
 assert.equal(mine?.creator?.email, 'a@x.test', 'the byline names the creator');
+assert.equal(mine?.planeUrl, null, "B's Plane link did not land");
+assert.equal(await repo.setPlaneUrl('wa', id, 'https://plane.test/1'), true);
+assert.equal((await repo.getReport('wa', id))?.planeUrl, 'https://plane.test/1', 'A reads its Plane link back');
 assert.equal(mine?.logs.length, 1);
 assert.match(mine!.media!.url, /video\.webm/);
 assert.equal((await repo.listReports('wa')).rows.length, 1);
@@ -267,6 +271,7 @@ for (const e of evil) {
   await storeNothing(`addComment ws ${tag}`, () => st.addComment(x, 'ub', id, 'hi'));
   await storeNothing(`getShareToken ws ${tag}`, () => st.getShareToken(x, id));
   await storeNothing(`setShareToken ws ${tag}`, () => st.setShareToken(x, id, null));
+  await storeNothing(`setPlaneUrl ws ${tag}`, () => st.setPlaneUrl(x, id, 'https://plane.test/pwned'));
   await storeNothing(`deleteReports ws ${tag}`, () => st.deleteReports(x, [id]));
   // As the id / token / user.
   await storeNothing(`getReport id ${tag}`, () => st.getReport('wb', x));
@@ -275,6 +280,7 @@ for (const e of evil) {
   await storeNothing(`updateReport id ${tag}`, () => st.updateReport('wb', x, { title: 'pwned' }));
   await storeNothing(`completeReport id ${tag}`, () => st.completeReport('wb', x, {}));
   await storeNothing(`setShareToken id ${tag}`, () => st.setShareToken('wb', x, null));
+  await storeNothing(`setPlaneUrl id ${tag}`, () => st.setPlaneUrl('wb', x, 'https://plane.test/pwned'));
   await storeNothing(`deleteComment id ${tag}`, () => st.deleteComment('wb', 'ub', x));
   await storeNothing(`sharedReport ${tag}`, () => st.sharedReport(x));
   await storeNothing(`commentsOf ws ${tag}`, () => st.commentsOf(x, id));

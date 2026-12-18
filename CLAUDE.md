@@ -188,6 +188,21 @@ UUIDv7 minted at create, so id order is creation order; a timestamp cursor
 would drop Postgres's microseconds in a JS Date and skip rows. Page one renders
 on the server; the rest come through `moreReports()` as the sentinel nears.
 
+**Plane is one button, one project** (14 Dec 2026). The report bar's "Create ticket"
+button (`components/report/plane-button.tsx`, beside ⋯) calls `planeIssue` → `lib/server/plane.ts`, which POSTs a work
+item carrying the `/c/` share link to the project the four `PLANE_*` vars name,
+then stores the issue's link on the report (`plane_url` / Mongo `planeUrl`,
+`setPlaneUrl` on `Store`); after that it is "Open ticket", which goes
+through the same action: it GETs the stored ticket first, and only a 404
+(deleted in Plane) files a new one over it; any other answer keeps the link,
+so an outage never files a duplicate. The ticket body is the rekod link, the
+picture (resource-svc only: its URLs never expire) and the page, nothing else. Unset
+vars: the button says so instead of filing. `plane.flamapp.net` is behind
+Cloudflare Access, so the POST also carries a service token
+(`PLANE_CF_ACCESS_CLIENT_ID` / `_SECRET`) and uses `redirect: 'manual'`:
+without the token Access 302s to its login page, which `fetch` would follow
+to an HTML 200.
+
 **The description and comments are Markdown, edited as rich text** (16 Dec
 2026). `components/report/rich-text.tsx` is Tiptap v3 (the editor Plane is built
 on) with `@tiptap/markdown`: `##`, `- `, `[] `, `> `, ``` and ⌘B/I/U/K as you type,

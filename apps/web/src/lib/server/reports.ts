@@ -116,8 +116,8 @@ export async function getReport(ws: string, id: string) {
   // The creator, owner side only: sharedReport() never names anyone.
   const row = await store().getReport(ws, id);
   if (!row) return null;
-  const { shareToken: token, creator, assets, ...base } = row;
-  return { ...(await hydrate(ws, base, assets)), shareToken: token, creator };
+  const { shareToken: token, planeUrl, creator, assets, ...base } = row;
+  return { ...(await hydrate(ws, base, assets)), shareToken: token, planeUrl, creator };
 }
 
 /** The whole anonymous surface. Explicit columns — no workspace, no creator,
@@ -335,6 +335,11 @@ export async function shareTokenFor(ws: string, id: string) {
   const token = shareToken();
   await store().setShareToken(ws, id, token);
   return token;
+}
+
+export async function setPlaneUrl(ws: string, id: string, url: string) {
+  if (!isId(id)) return false;
+  return store().setPlaneUrl(ws, id, url);
 }
 
 /** Kills the current link. The next copy mints a new one. */

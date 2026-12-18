@@ -65,6 +65,7 @@ const facade: DataStore = {
   addComment: async (...a) => (await loadStore()).addComment(...a),
   deleteComment: async (...a) => (await loadStore()).deleteComment(...a),
   setShareToken: async (...a) => (await loadStore()).setShareToken(...a),
+  setPlaneUrl: async (...a) => (await loadStore()).setPlaneUrl(...a),
   recountVideos: async () => (await loadStore()).recountVideos?.() ?? 0,
   workspaceOf: async (...a) => (await loadStore()).workspaceOf(...a),
   workspacesOf: async (...a) => (await loadStore()).workspacesOf(...a),

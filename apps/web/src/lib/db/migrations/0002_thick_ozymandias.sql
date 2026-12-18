@@ -1,0 +1,1 @@
+ALTER TABLE "rekod"."reports" ADD COLUMN "plane_url" text;
